@@ -1,0 +1,2766 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="aurora">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070b14" />
+  <title>মাই এক্সপেন্স অ্যাপস — ব্যক্তিগত খরচ, আয় ও ডিপিএস হিসাব</title>
+
+  <!-- Optional Bengali Google Fonts with clean system fallbacks for offline reliability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =========================================================================
+       GLASSMORPHISM THEME TOKENS & VARIABLES (AURORA DARK & DAYLIGHT GLASS)
+       Zero GPS functionality; pure Expense/Income + DPS management.
+    ========================================================================= */
+    :root,
+    [data-theme="aurora"] {
+      --bg-base: #070b14;
+      --orb-1: rgba(56, 189, 248, 0.28);
+      --orb-2: rgba(168, 85, 247, 0.25);
+      --orb-3: rgba(16, 185, 129, 0.22);
+      --glass-bg: rgba(15, 23, 42, 0.58);
+      --glass-elevated: rgba(23, 35, 59, 0.78);
+      --glass-subtle: rgba(255, 255, 255, 0.05);
+      --glass-hover: rgba(255, 255, 255, 0.11);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-border-strong: rgba(125, 211, 252, 0.38);
+      --glass-shine: inset 0 1px 0 0 rgba(255, 255, 255, 0.18);
+      --glass-shadow: 0 20px 45px -14px rgba(0, 0, 0, 0.6);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-sky: #38bdf8;
+      --accent-violet: #a855f7;
+      --accent-emerald: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --input-bg: rgba(15, 23, 42, 0.65);
+      --input-ring: rgba(56, 189, 248, 0.34);
+      --backdrop: rgba(2, 6, 23, 0.72);
+    }
+
+    [data-theme="daylight"] {
+      --bg-base: #eef4fb;
+      --orb-1: rgba(14, 165, 233, 0.22);
+      --orb-2: rgba(124, 58, 237, 0.16);
+      --orb-3: rgba(16, 185, 129, 0.2);
+      --glass-bg: rgba(255, 255, 255, 0.64);
+      --glass-elevated: rgba(255, 255, 255, 0.86);
+      --glass-subtle: rgba(15, 23, 42, 0.04);
+      --glass-hover: rgba(15, 23, 42, 0.08);
+      --glass-border: rgba(15, 23, 42, 0.12);
+      --glass-border-strong: rgba(2, 132, 199, 0.36);
+      --glass-shine: inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+      --glass-shadow: 0 18px 38px -14px rgba(15, 23, 42, 0.14);
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent-sky: #0284c7;
+      --accent-violet: #7c3aed;
+      --accent-emerald: #059669;
+      --accent-amber: #d97706;
+      --accent-rose: #e11d48;
+      --input-bg: rgba(255, 255, 255, 0.82);
+      --input-ring: rgba(2, 132, 199, 0.28);
+      --backdrop: rgba(15, 23, 42, 0.42);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: "Hind Siliguri", "Noto Sans Bengali", "Plus Jakarta Sans", sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    .num-font {
+      font-family: "Plus Jakarta Sans", "Hind Siliguri", sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Ambient floating glass orbs */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(85px);
+      animation: driftOrb 18s ease-in-out infinite alternate;
+    }
+
+    .orb-one {
+      width: 420px;
+      height: 420px;
+      top: -110px;
+      left: -90px;
+      background: var(--orb-1);
+    }
+
+    .orb-two {
+      width: 460px;
+      height: 460px;
+      bottom: -140px;
+      right: -110px;
+      background: var(--orb-2);
+      animation-delay: -6s;
+    }
+
+    .orb-three {
+      width: 340px;
+      height: 340px;
+      top: 42%;
+      left: 52%;
+      background: var(--orb-3);
+      animation-delay: -11s;
+    }
+
+    @keyframes driftOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(26px, -20px) scale(1.06); }
+      100% { transform: translate(-18px, 22px) scale(0.96); }
+    }
+
+    /* Glass Surfaces */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(155%);
+      -webkit-backdrop-filter: blur(18px) saturate(155%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shine), var(--glass-shadow);
+      border-radius: 22px;
+      transition: transform 0.22s ease, border-color 0.22s ease, background 0.3s ease, box-shadow 0.25s ease;
+    }
+
+    .glass-card-hover:hover {
+      border-color: var(--glass-border-strong);
+      transform: translateY(-2px);
+    }
+
+    .glass-modal-card {
+      background: var(--glass-elevated);
+      backdrop-filter: blur(24px) saturate(165%);
+      -webkit-backdrop-filter: blur(24px) saturate(165%);
+      border: 1px solid var(--glass-border-strong);
+      box-shadow: var(--glass-shine), 0 28px 60px -15px rgba(0, 0, 0, 0.55);
+      border-radius: 26px;
+      animation: popIn 0.2s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .glass-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(170%);
+      -webkit-backdrop-filter: blur(22px) saturate(170%);
+      border-bottom: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shine), 0 12px 30px -14px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Glass Buttons */
+    .g-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.55rem 0.95rem;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--glass-shine);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .g-btn:hover {
+      background: var(--glass-hover);
+      border-color: var(--glass-border-strong);
+      transform: translateY(-1px);
+    }
+
+    .g-btn:active {
+      transform: scale(0.97);
+    }
+
+    .g-btn-sm {
+      padding: 0.4rem 0.72rem;
+      font-size: 0.8rem;
+      border-radius: 12px;
+    }
+
+    .g-btn-icon {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 11px;
+    }
+
+    .g-btn-primary {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.9), rgba(124, 58, 237, 0.9));
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 24px -6px rgba(14, 165, 233, 0.45);
+    }
+
+    .g-btn-primary:hover {
+      filter: brightness(1.08);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.96), rgba(124, 58, 237, 0.96));
+    }
+
+    .g-btn-emerald {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.9), rgba(5, 150, 105, 0.94));
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 22px -6px rgba(16, 185, 129, 0.4);
+    }
+
+    .g-btn-emerald:hover {
+      filter: brightness(1.08);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.96), rgba(5, 150, 105, 0.98));
+    }
+
+    .g-btn-rose {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.88), rgba(225, 29, 72, 0.94));
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    .g-btn-rose:hover {
+      filter: brightness(1.08);
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.95), rgba(225, 29, 72, 0.98));
+    }
+
+    /* Inputs, Selects & Textareas */
+    .g-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.38rem;
+    }
+
+    .g-input,
+    .g-select,
+    .g-textarea {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: var(--input-bg);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .g-input::placeholder,
+    .g-textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .g-input:focus,
+    .g-select:focus,
+    .g-textarea:focus {
+      border-color: var(--accent-sky);
+      box-shadow: 0 0 0 3px var(--input-ring);
+    }
+
+    .g-select option {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+
+    [data-theme="daylight"] .g-select option {
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    /* Layout Helpers */
+    .container-main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 2.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .container-main {
+        padding: 1.5rem 1.5rem 3rem;
+      }
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    @media (min-width: 640px) {
+      .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1100px) {
+      .grid-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    @media (min-width: 768px) {
+      .grid-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1120px) {
+      .grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 960px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+      scrollbar-width: thin;
+    }
+
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1rem;
+      border-radius: 16px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .nav-tab:hover {
+      background: var(--glass-hover);
+      color: var(--text-primary);
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(168, 85, 247, 0.25));
+      border-color: var(--glass-border-strong);
+      color: var(--text-primary);
+      box-shadow: var(--glass-shine), 0 8px 20px -8px rgba(56, 189, 248, 0.35);
+    }
+
+    /* Badges & Semantic Colors */
+    .t-sky { color: var(--accent-sky); }
+    .t-violet { color: var(--accent-violet); }
+    .t-emerald { color: var(--accent-emerald); }
+    .t-amber { color: var(--accent-amber); }
+    .t-rose { color: var(--accent-rose); }
+    .t-sec { color: var(--text-secondary); }
+    .t-mut { color: var(--text-muted); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .badge-expense {
+      background: rgba(244, 63, 94, 0.14);
+      color: var(--accent-rose);
+      border-color: rgba(244, 63, 94, 0.3);
+    }
+
+    .badge-income {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--accent-emerald);
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .badge-dps-deposit {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-sky);
+      border-color: rgba(56, 189, 248, 0.32);
+    }
+
+    .badge-dps-withdraw {
+      background: rgba(251, 191, 36, 0.15);
+      color: var(--accent-amber);
+      border-color: rgba(251, 191, 36, 0.32);
+    }
+
+    .badge-dps-interest {
+      background: rgba(168, 85, 247, 0.15);
+      color: var(--accent-violet);
+      border-color: rgba(168, 85, 247, 0.32);
+    }
+
+    /* Progress bar */
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 9999px;
+      background: var(--glass-subtle);
+      border: 1px solid var(--glass-border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, var(--accent-sky), var(--accent-emerald), var(--accent-violet));
+      transition: width 0.35s ease;
+    }
+
+    /* Category bar */
+    .cat-bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--glass-subtle);
+      overflow: hidden;
+    }
+
+    .cat-bar-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, var(--accent-rose), var(--accent-amber));
+      transition: width 0.3s ease;
+    }
+
+    /* Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 18px;
+      border: 1px solid var(--glass-border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      text-align: left;
+    }
+
+    thead th {
+      padding: 0.85rem 1rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--glass-subtle);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    tbody td {
+      padding: 0.85rem 1rem;
+      font-size: 0.9rem;
+      border-bottom: 1px solid var(--glass-border);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--glass-subtle);
+    }
+
+    /* Modals & Toast */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: var(--backdrop);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .toast-stack {
+      position: fixed;
+      top: 5.2rem;
+      right: 1rem;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      max-width: 360px;
+      width: calc(100% - 2rem);
+      pointer-events: none;
+    }
+
+    .toast-item {
+      pointer-events: auto;
+      padding: 0.8rem 1rem;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: var(--glass-elevated);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border-strong);
+      box-shadow: var(--glass-shadow);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .hidden-tab {
+      display: none !important;
+    }
+
+    .print-banner {
+      display: none;
+    }
+
+    @media print {
+      .no-print,
+      .ambient-layer,
+      .toast-stack,
+      .modal-overlay {
+        display: none !important;
+      }
+      .hidden-tab {
+        display: block !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .glass-card {
+        background: #ffffff !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        color: #0f172a !important;
+        break-inside: avoid;
+      }
+      .print-banner {
+        display: block !important;
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid #cbd5e1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Glassmorphism Background Orbs -->
+  <div class="ambient-layer" aria-hidden="true">
+    <div class="orb orb-one"></div>
+    <div class="orb orb-two"></div>
+    <div class="orb orb-three"></div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- =======================================================================
+       GLASSMORPHISM HEADER (মাই এক্সপেন্স অ্যাপস)
+  ======================================================================== -->
+  <header class="glass-header no-print">
+    <div style="max-width: 1280px; margin: 0 auto; padding: 0.85rem 1rem;">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.85rem;">
+        <!-- App Title & Iconic Badge -->
+        <div style="display: flex; align-items: center; gap: 0.8rem;">
+          <div
+            style="width: 46px; height: 46px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(168,85,247,0.22)); border: 1px solid var(--glass-border-strong); box-shadow: var(--glass-shine);"
+            aria-hidden="true"
+          >
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="t-sky">
+              <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path>
+              <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path>
+            </svg>
+          </div>
+          <div>
+            <div style="display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap;">
+              <h1 style="margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em;">
+                মাই এক্সপেন্স অ্যাপস
+              </h1>
+              <span class="badge badge-dps-deposit">✨ খরচ + ডিপিএস</span>
+            </div>
+            <p class="t-mut" style="margin: 0.1rem 0 0; font-size: 0.8rem;">
+              ব্যক্তিগত খরচ, আয় ও ডিপিএস হিসাব ব্যবস্থাপনা
+            </p>
+          </div>
+        </div>
+
+        <!-- Quick Summary Pills (Desktop & Tablet) -->
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
+          <div class="glass-card" style="padding: 0.35rem 0.75rem; border-radius: 14px; box-shadow: var(--glass-shine);">
+            <span class="t-mut" style="font-size: 0.72rem;">মোট ব্যালেন্স:</span>
+            <strong id="pillNetBalance" class="num-font t-sky" style="font-size: 0.88rem; margin-left: 0.25rem;">৳০.০০</strong>
+          </div>
+          <div class="glass-card" style="padding: 0.35rem 0.75rem; border-radius: 14px; box-shadow: var(--glass-shine);">
+            <span class="t-mut" style="font-size: 0.72rem;">মোট খরচ:</span>
+            <strong id="pillTotalExpense" class="num-font t-rose" style="font-size: 0.88rem; margin-left: 0.25rem;">৳০.০০</strong>
+          </div>
+          <div class="glass-card" style="padding: 0.35rem 0.75rem; border-radius: 14px; box-shadow: var(--glass-shine);">
+            <span class="t-mut" style="font-size: 0.72rem;">মোট ডিপিএস জমা:</span>
+            <strong id="pillTotalDps" class="num-font t-emerald" style="font-size: 0.88rem; margin-left: 0.25rem;">৳০.০০</strong>
+          </div>
+        </div>
+
+        <!-- Theme Toggle & Utility Actions -->
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem;">
+          <button id="themeToggleBtn" type="button" class="g-btn g-btn-sm" title="ডার্ক গ্লাস / লাইট গ্লাস থিম পরিবর্তন">
+            <span id="themeBadgeIcon">☀️</span>
+            <span id="themeBadgeText">লাইট গ্লাস</span>
+          </button>
+
+          <button id="exportBackupBtn" type="button" class="g-btn g-btn-sm" title="JSON ব্যাকআপ ডাউনলোড করুন">
+            <span>💾</span>
+            <span>ব্যাকআপ</span>
+          </button>
+
+          <label for="importBackupFile" class="g-btn g-btn-sm" style="cursor: pointer;" title="JSON ব্যাকআপ ফাইল রিস্টোর করুন">
+            <span>📂</span>
+            <span>রিস্টোর</span>
+          </label>
+          <input id="importBackupFile" type="file" accept=".json,application/json" style="display: none;" />
+
+          <button id="printReportBtn" type="button" class="g-btn g-btn-sm" title="বিবরণী প্রিন্ট বা PDF সেভ করুন">
+            <span>🖨️</span>
+            <span>প্রিন্ট</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="nav-tabs" aria-label="মূল সেকশনসমূহ" style="margin-top: 0.8rem;">
+        <button type="button" data-tab="overview" class="nav-tab active">
+          <span>💸</span>
+          <span>ওভারভিউ ও খরচ (মাই এক্সপেন্স)</span>
+        </button>
+        <button type="button" data-tab="dps" class="nav-tab">
+          <span>🏦</span>
+          <span>ডিপিএস হিসাব (DPS)</span>
+        </button>
+        <button type="button" data-tab="calculator" class="nav-tab">
+          <span>🧮</span>
+          <span>ডিপিএস ক্যালকুলেটর</span>
+        </button>
+        <button type="button" data-tab="ledger" class="nav-tab">
+          <span>📒</span>
+          <span>সব লেনদেন (লেজার)</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Printable Header (Visible only in Print view) -->
+  <div class="print-banner" style="max-width: 1280px; margin: 0 auto; padding: 1rem 1.5rem 0.5rem;">
+    <h2 style="margin: 0; font-size: 1.4rem;">মাই এক্সপেন্স অ্যাপস — আয়, খরচ ও ডিপিএস বিবরণী</h2>
+    <p id="printMetaDate" style="margin: 0.25rem 0 0; font-size: 0.85rem; color: #475569;"></p>
+  </div>
+
+  <!-- =======================================================================
+       MAIN APPLICATION BODY
+  ======================================================================== -->
+  <main class="container-main">
+    <!-- Top Summary Cards (Always visible across sections for instant clarity) -->
+    <section aria-label="মূল হিসাব সারসংক্ষেপ" class="grid-4" style="margin-bottom: 1.35rem;">
+      <div class="glass-card glass-card-hover" style="padding: 1.15rem 1.25rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <span class="t-mut" style="font-size: 0.8rem; font-weight: 700;">মোট আয় (আয় এন্ট্রি)</span>
+          <span class="badge badge-income">➕ আয়</span>
+        </div>
+        <div id="sumTotalIncome" class="num-font t-emerald" style="font-size: 1.65rem; font-weight: 800; margin-top: 0.45rem;">৳০.০০</div>
+        <div id="sumIncomeMeta" class="t-mut" style="font-size: 0.78rem; margin-top: 0.25rem;">০টি আয় এন্ট্রি</div>
+      </div>
+
+      <div class="glass-card glass-card-hover" style="padding: 1.15rem 1.25rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <span class="t-mut" style="font-size: 0.8rem; font-weight: 700;">মোট খরচ (মাই এক্সপেন্স)</span>
+          <span class="badge badge-expense">➖ খরচ</span>
+        </div>
+        <div id="sumTotalExpense" class="num-font t-rose" style="font-size: 1.65rem; font-weight: 800; margin-top: 0.45rem;">৳০.০০</div>
+        <div id="sumExpenseMeta" class="t-mut" style="font-size: 0.78rem; margin-top: 0.25rem;">০টি খরচ এন্ট্রি</div>
+      </div>
+
+      <div class="glass-card glass-card-hover" style="padding: 1.15rem 1.25rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <span class="t-mut" style="font-size: 0.8rem; font-weight: 700;">মোট ডিপিএস স্থিতি</span>
+          <span class="badge badge-dps-deposit">🏦 DPS</span>
+        </div>
+        <div id="sumTotalDpsBalance" class="num-font t-sky" style="font-size: 1.65rem; font-weight: 800; margin-top: 0.45rem;">৳০.০০</div>
+        <div id="sumDpsMeta" class="t-mut" style="font-size: 0.78rem; margin-top: 0.25rem;">০টি ডিপিএস একাউন্ট</div>
+      </div>
+
+      <div class="glass-card glass-card-hover" style="padding: 1.15rem 1.25rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <span class="t-mut" style="font-size: 0.8rem; font-weight: 700;">হাতে থাকা নিট ব্যালেন্স</span>
+          <span class="badge badge-dps-interest">💎 নিট</span>
+        </div>
+        <div id="sumCashNetBalance" class="num-font t-violet" style="font-size: 1.65rem; font-weight: 800; margin-top: 0.45rem;">৳০.০০</div>
+        <div class="t-mut" style="font-size: 0.78rem; margin-top: 0.25rem;">আয় − খরচ − ডিপিএস জমা</div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION A: ওভারভিউ ও খরচ (মাই এক্সপেন্স)
+    ====================================================================== -->
+    <section id="section-overview" class="tab-section" aria-label="ওভারভিউ ও খরচ">
+      <div class="grid-2">
+        <!-- Left: Add / Edit Expense or Income Form -->
+        <div class="glass-card" style="padding: 1.35rem;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 1rem;">
+            <div>
+              <h2 id="expFormHeading" style="margin: 0; font-size: 1.12rem; font-weight: 700;">
+                নতুন খরচ বা আয় যোগ করুন
+              </h2>
+              <p class="t-mut" style="margin: 0.15rem 0 0; font-size: 0.78rem;">
+                দৈনন্দিন খরচ, বাজার, বিল বা আয়ের হিসাব যুক্ত করুন
+              </p>
+            </div>
+            <button id="expResetFormBtn" type="button" class="g-btn g-btn-sm no-print">
+              <span>↺</span>
+              <span>রিসেট</span>
+            </button>
+          </div>
+
+          <form id="expenseForm" novalidate style="display: flex; flex-direction: column; gap: 0.9rem;">
+            <input type="hidden" id="expEditId" />
+
+            <!-- Type Switcher: খরচ (EXPENSE) vs আয় (INCOME) -->
+            <div>
+              <span class="g-label">এন্ট্রির ধরন *</span>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem;">
+                <button
+                  type="button"
+                  id="typeExpenseBtn"
+                  data-exp-type="EXPENSE"
+                  class="g-btn g-btn-rose"
+                  style="padding: 0.6rem;"
+                >
+                  <span>➖</span>
+                  <span>খরচ (Expense)</span>
+                </button>
+                <button
+                  type="button"
+                  id="typeIncomeBtn"
+                  data-exp-type="INCOME"
+                  class="g-btn"
+                  style="padding: 0.6rem;"
+                >
+                  <span>➕</span>
+                  <span>আয় (Income)</span>
+                </button>
+              </div>
+              <input type="hidden" id="expTypeInput" value="EXPENSE" />
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.85rem;">
+              <div>
+                <label for="expAmount" class="g-label">টাকার পরিমাণ (৳) *</label>
+                <input id="expAmount" type="number" min="0.01" step="any" required class="g-input num-font" placeholder="যেমন: 450" />
+              </div>
+
+              <div>
+                <label for="expDate" class="g-label">তারিখ *</label>
+                <input id="expDate" type="date" required class="g-input num-font" />
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.85rem;">
+              <div>
+                <label for="expCategory" class="g-label">ক্যাটাগরি *</label>
+                <select id="expCategory" class="g-select">
+                  <option value="খাবার">খাবার</option>
+                  <option value="যাতায়াত">যাতায়াত</option>
+                  <option value="বাজার">বাজার</option>
+                  <option value="বিল">বিল</option>
+                  <option value="ব্যক্তিগত">ব্যক্তিগত</option>
+                  <option value="ব্যবসা/অন্যান্য">ব্যবসা/অন্যান্য</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="expMethod" class="g-label">পেমেন্ট মাধ্যম *</label>
+                <select id="expMethod" class="g-select">
+                  <option value="বিকাশ">বিকাশ</option>
+                  <option value="নগদ">নগদ</option>
+                  <option value="রকেট">রকেট</option>
+                  <option value="ব্যাংক">ব্যাংক</option>
+                  <option value="ক্যাশ">ক্যাশ</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="expNote" class="g-label">নোট / বিবরণ</label>
+              <input id="expNote" type="text" class="g-input" placeholder="যেমন: দুপুরের খাবার, বিদ্যুৎ বিল বা বেতন" />
+            </div>
+
+            <div id="expFormError" class="t-rose" style="display: none; font-size: 0.82rem; font-weight: 700;"></div>
+
+            <button id="expSubmitBtn" type="submit" class="g-btn g-btn-primary" style="width: 100%; padding: 0.72rem 1rem;">
+              <span>✓</span>
+              <span>হিসাবে সংরক্ষণ করুন</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Right: Category Breakdown & Quick DPS Shortcut -->
+        <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+          <div class="glass-card" style="padding: 1.35rem; flex: 1;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.95rem;">
+              <div>
+                <h2 style="margin: 0; font-size: 1.12rem; font-weight: 700;">ক্যাটাগরি অনুযায়ী খরচ বিশ্লেষণ</h2>
+                <p class="t-mut" style="margin: 0.15rem 0 0; font-size: 0.78rem;">কোন খাতে কত টাকা খরচ হয়েছে তার হার</p>
+              </div>
+              <span class="badge badge-expense">📊 খরচ ব্রেকডাউন</span>
+            </div>
+            <div id="categoryBreakdownList" style="display: flex; flex-direction: column; gap: 0.85rem;"></div>
+          </div>
+
+          <!-- Integrated DPS Quick Card inside My Expense Apps -->
+          <div class="glass-card glass-card-hover" style="padding: 1.2rem 1.35rem;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.85rem;">
+              <div>
+                <div style="display: flex; align-items: center; gap: 0.45rem;">
+                  <span style="font-size: 1.2rem;">🏦</span>
+                  <h3 style="margin: 0; font-size: 1rem; font-weight: 700;">ডিপিএস (DPS) সঞ্চয় ও কিস্তি অপশন</h3>
+                </div>
+                <p class="t-mut" style="margin: 0.2rem 0 0; font-size: 0.8rem;">
+                  খরচের পাশাপাশি আপনার মাসিক ডিপিএস একাউন্ট, কিস্তি জমা ও মুনাফা পরিচালনা করুন।
+                </p>
+              </div>
+              <div style="display: flex; gap: 0.5rem;" class="no-print">
+                <button type="button" id="jumpToDpsTabBtn" class="g-btn g-btn-emerald g-btn-sm">
+                  <span>🏦</span>
+                  <span>ডিপিএস হিসাব খুলুন</span>
+                </button>
+                <button type="button" id="jumpToCalcTabBtn" class="g-btn g-btn-sm">
+                  <span>🧮</span>
+                  <span>ক্যালকুলেটর</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Bar & Expense/Income List -->
+      <div class="glass-card" style="padding: 1.35rem; margin-top: 1.25rem;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem;">
+          <div>
+            <h2 style="margin: 0; font-size: 1.12rem; font-weight: 700;">খরচ ও আয়ের তালিকা</h2>
+            <p class="t-mut" style="margin: 0.15rem 0 0; font-size: 0.78rem;">মাস, ধরন বা কিওয়ার্ড দিয়ে খুঁজুন, এডিট বা ডিলিট করুন</p>
+          </div>
+          <div id="expFilteredBadge" class="badge badge-dps-deposit num-font">০টি এন্ট্রি • ৳০.০০</div>
+        </div>
+
+        <div class="no-print" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.7rem; margin-bottom: 1rem;">
+          <input id="expSearchInput" type="text" class="g-input" placeholder="নোট, ক্যাটাগরি বা মাধ্যম খুঁজুন..." />
+          <input id="expMonthFilter" type="month" class="g-input num-font" aria-label="মাস অনুযায়ী ফিল্টার" />
+          <select id="expTypeFilter" class="g-select" aria-label="ধরন অনুযায়ী ফিল্টার">
+            <option value="ALL">সকল ধরন (খরচ ও আয়)</option>
+            <option value="EXPENSE">শুধু খরচ</option>
+            <option value="INCOME">শুধু আয়</option>
+          </select>
+          <select id="expCategoryFilter" class="g-select" aria-label="ক্যাটাগরি অনুযায়ী ফিল্টার">
+            <option value="ALL">সকল ক্যাটাগরি</option>
+            <option value="খাবার">খাবার</option>
+            <option value="যাতায়াত">যাতায়াত</option>
+            <option value="বাজার">বাজার</option>
+            <option value="বিল">বিল</option>
+            <option value="ব্যক্তিগত">ব্যক্তিগত</option>
+            <option value="ব্যবসা/অন্যান্য">ব্যবসা/অন্যান্য</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>তারিখ</th>
+                <th>ধরন</th>
+                <th>ক্যাটাগরি</th>
+                <th>মাধ্যম</th>
+                <th>নোট</th>
+                <th style="text-align: right;">পরিমাণ (৳)</th>
+                <th style="text-align: center;" class="no-print">অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody id="expenseTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION B: ডিপিএস হিসাব (DPS MANAGEMENT)
+    ====================================================================== -->
+    <section id="section-dps" class="tab-section hidden-tab" aria-label="ডিপিএস হিসাব">
+      <div class="glass-card" style="padding: 1.35rem; margin-bottom: 1.25rem;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1.1rem;">
+          <div>
+            <h2 style="margin: 0; font-size: 1.15rem; font-weight: 700;">ডিপিএস (DPS) একাউন্টসমূহ</h2>
+            <p class="t-mut" style="margin: 0.15rem 0 0; font-size: 0.8rem;">
+              নতুন ডিপিএস প্ল্যান তৈরি করুন, কিস্তি জমা দিন, উত্তোলন বা মুনাফা যোগ করুন
+            </p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;" class="no-print">
+            <button id="openNewDpsModalBtn" type="button" class="g-btn g-btn-primary">
+              <span>➕</span>
+              <span>নতুন ডিপিএস একাউন্ট</span>
+            </button>
+            <button id="openNewDpsTxModalBtn" type="button" class="g-btn g-btn-emerald">
+              <span>💰</span>
+              <span>ডিপিএস কিস্তি / লেনদেন</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="dpsAccountsGrid" class="grid-3"></div>
+      </div>
+
+      <!-- DPS Transactions Ledger -->
+      <div class="glass-card" style="padding: 1.35rem;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem;">
+          <div>
+            <h2 style="margin: 0; font-size: 1.12rem; font-weight: 700;">ডিপিএস কিস্তি ও লেনদেনের খতিয়ান</h2>
+            <p class="t-mut" style="margin: 0.15rem 0 0; font-size: 0.78rem;">জমা, উত্তোলন এবং মুনাফা/বোনাস এন্ট্রিসমূহ</p>
+          </div>
+          <button id="clearDpsAccountFilterBtn" type="button" class="g-btn g-btn-sm no-print" style="display: none;">
+            <span>✕</span>
+            <span>সব ডিপিএস একাউন্ট দেখুন</span>
+          </button>
+        </div>
+
+        <div class="no-print" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.7rem; margin-bottom: 1rem;">
+          <select id="dpsFilterAccountSelect" class="g-select" aria-label="ডিপিএস একাউন্ট ফিল্টার">
+            <option value="ALL">সকল ডিপিএস একাউন্ট</option>
+          </select>
+          <select id="dpsFilterTypeSelect" class="g-select" aria-label="ডিপিএস লেনদেনের ধরন ফিল্টার">
+            <option value="ALL">সকল ডিপিএস লেনদেন</option>
+            <option value="DPS_DEPOSIT">কিস্তি / জমা</option>
+            <option value="DPS_WITHDRAW">উত্তোলন / এনক্যাশমেন্ট</option>
+            <option value="DPS_INTEREST">মুনাফা / বোনাস</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>তারিখ</th>
+                <th>ডিপিএস একাউন্ট</th>
+                <th>ধরন</th>
+                <th>মন্তব্য</th>
+                <th style="text-align: right;">পরিমাণ (৳)</th>
+                <th style="text-align: center;" class="no-print">অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody id="dpsTxTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION C: ডিপিএস ক্যালকুলেটর (DPS CALCULATOR)
+    ====================================================================== -->
+    <section id="section-calculator" class="tab-section hidden-tab" aria-label="ডিপিএস ক্যালকুলেটর">
+      <div class="grid-2">
+        <div class="glass-card" style="padding: 1.35rem;">
+          <h2 style="margin: 0; font-size: 1.15rem; font-weight: 700;">🧮 ডিপিএস মেয়াদপূর্তি ও মুনাফা ক্যালকুলেটর</h2>
+          <p class="t-mut" style="margin: 0.2rem 0 1.1rem; font-size: 0.8rem;">
+            মাসিক কিস্তি, মেয়াদ (মাস) এবং বার্ষিক মুনাফার হার (%) দিয়ে আনুমানিক হিসাব দেখুন
+          </p>
+
+          <div style="display: flex; flex-direction: column; gap: 0.95rem;">
+            <div>
+              <label for="calcInstallmentInput" class="g-label">মাসিক কিস্তির পরিমাণ (৳)</label>
+              <input id="calcInstallmentInput" type="number" min="0" step="any" value="2000" class="g-input num-font" />
+            </div>
+
+            <div>
+              <label for="calcTenureInput" class="g-label">মেয়াদ (মাস)</label>
+              <input id="calcTenureInput" type="number" min="1" max="600" step="1" value="36" class="g-input num-font" />
+            </div>
+
+            <div>
+              <label for="calcRateInput" class="g-label">বার্ষিক মুনাফার হার (%)</label>
+              <input id="calcRateInput" type="number" min="0" max="100" step="0.1" value="9" class="g-input num-font" />
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card" style="padding: 1.35rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
+          <div>
+            <h3 style="margin: 0 0 0.9rem; font-size: 1.1rem; font-weight: 700;">আনুমানিক ফলাফল</h3>
+
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+              <div class="glass-card" style="padding: 0.95rem 1.1rem; border-radius: 16px;">
+                <span class="t-mut" style="font-size: 0.78rem;">মোট মূল জমা (Total Principal)</span>
+                <div id="calcResPrincipal" class="num-font t-emerald" style="font-size: 1.45rem; font-weight: 800; margin-top: 0.2rem;">৳০.০০</div>
+              </div>
+
+              <div class="glass-card" style="padding: 0.95rem 1.1rem; border-radius: 16px;">
+                <span class="t-mut" style="font-size: 0.78rem;">আনুমানিক মুনাফা (Estimated Profit)</span>
+                <div id="calcResInterest" class="num-font t-amber" style="font-size: 1.45rem; font-weight: 800; margin-top: 0.2rem;">৳০.০০</div>
+              </div>
+
+              <div class="glass-card" style="padding: 0.95rem 1.1rem; border-radius: 16px; border-color: var(--glass-border-strong);">
+                <span class="t-mut" style="font-size: 0.78rem;">আনুমানিক মোট প্রাপ্তি (Estimated Maturity)</span>
+                <div id="calcResMaturity" class="num-font t-sky" style="font-size: 1.6rem; font-weight: 800; margin-top: 0.2rem;">৳০.০০</div>
+              </div>
+            </div>
+          </div>
+
+          <p class="t-mut" style="margin: 0; font-size: 0.76rem;">
+            * এটি মাসিক কিস্তির গড় মেয়াদভিত্তিক আনুমানিক হিসাব। ব্যাংক বা সমিতির কর ও নিয়ম অনুযায়ী প্রকৃত মুনাফা ভিন্ন হতে পারে।
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION D: সব লেনদেন (UNIFIED LEDGER)
+    ====================================================================== -->
+    <section id="section-ledger" class="tab-section hidden-tab" aria-label="সব লেনদেন লেজার">
+      <div class="glass-card" style="padding: 1.35rem;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem;">
+          <div>
+            <h2 style="margin: 0; font-size: 1.15rem; font-weight: 700;">📒 সব লেনদেনের সমন্বিত লেজার</h2>
+            <p class="t-mut" style="margin: 0.15rem 0 0; font-size: 0.78rem;">
+              খরচ, আয় এবং ডিপিএস কিস্তি/উত্তোলন/মুনাফা — সব লেনদেন একসাথে
+            </p>
+          </div>
+          <div id="unifiedLedgerBadge" class="badge badge-dps-interest num-font">০টি লেনদেন</div>
+        </div>
+
+        <div class="no-print" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 0.7rem; margin-bottom: 1rem;">
+          <input id="ledgerSearchInput" type="text" class="g-input" placeholder="বিবরণ, একাউন্ট বা ক্যাটাগরি খুঁজুন..." />
+          <select id="ledgerSourceFilter" class="g-select" aria-label="সোর্স ফিল্টার">
+            <option value="ALL">সকল লেনদেন (খরচ/আয় + ডিপিএস)</option>
+            <option value="EXPENSE_ITEM">শুধু খরচ (Expense)</option>
+            <option value="INCOME_ITEM">শুধু আয় (Income)</option>
+            <option value="DPS_DEPOSIT">শুধু ডিপিএস জমা</option>
+            <option value="DPS_WITHDRAW">শুধু ডিপিএস উত্তোলন</option>
+            <option value="DPS_INTEREST">শুধু ডিপিএস মুনাফা</option>
+          </select>
+          <select id="ledgerDpsAccountFilter" class="g-select" aria-label="ডিপিএস একাউন্ট অনুযায়ী ফিল্টার">
+            <option value="ALL">সকল ডিপিএস একাউন্ট</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>তারিখ</th>
+                <th>খাত / ধরন</th>
+                <th>একাউন্ট / ক্যাটাগরি</th>
+                <th>বিবরণ</th>
+                <th style="text-align: right;">পরিমাণ (৳)</th>
+                <th style="text-align: center;" class="no-print">অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody id="unifiedLedgerBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =======================================================================
+       MODAL 1: CREATE / EDIT DPS ACCOUNT
+  ======================================================================== -->
+  <div id="dpsAccountModal" class="modal-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="dpsAccountModalTitle">
+    <div class="glass-modal-card" style="width: 100%; max-width: 540px; padding: 1.4rem; max-height: 92vh; overflow-y: auto;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+        <h3 id="dpsAccountModalTitle" style="margin: 0; font-size: 1.12rem; font-weight: 700;">নতুন ডিপিএস একাউন্ট তৈরি</h3>
+        <button id="closeDpsAccountModalBtn" type="button" class="g-btn g-btn-icon" aria-label="বন্ধ করুন">✕</button>
+      </div>
+
+      <form id="dpsAccountForm" novalidate style="display: flex; flex-direction: column; gap: 0.85rem;">
+        <input type="hidden" id="dpsEditId" />
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.8rem;">
+          <div>
+            <label for="dpsPlanName" class="g-label">একাউন্ট / প্ল্যানের নাম *</label>
+            <input id="dpsPlanName" type="text" required class="g-input" placeholder="যেমন: সঞ্চয় ডিপিএস প্ল্যান" />
+          </div>
+          <div>
+            <label for="dpsInstitution" class="g-label">ব্যাংক বা প্রতিষ্ঠান *</label>
+            <input id="dpsInstitution" type="text" required class="g-input" placeholder="যেমন: সোনালী ব্যাংক / সমিতি" />
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.8rem;">
+          <div>
+            <label for="dpsInstallment" class="g-label">মাসিক কিস্তি (৳) *</label>
+            <input id="dpsInstallment" type="number" min="1" step="any" required class="g-input num-font" placeholder="2000" />
+          </div>
+          <div>
+            <label for="dpsTenure" class="g-label">মেয়াদ (মাস) *</label>
+            <input id="dpsTenure" type="number" min="1" max="600" step="1" required class="g-input num-font" placeholder="36" />
+          </div>
+          <div>
+            <label for="dpsRate" class="g-label">মুনাফার হার (%)</label>
+            <input id="dpsRate" type="number" min="0" max="100" step="0.1" class="g-input num-font" placeholder="8.5" />
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.8rem;">
+          <div>
+            <label for="dpsStartDate" class="g-label">শুরুর তারিখ *</label>
+            <input id="dpsStartDate" type="date" required class="g-input num-font" />
+          </div>
+          <div>
+            <label for="dpsStatus" class="g-label">স্ট্যাটাস</label>
+            <select id="dpsStatus" class="g-select">
+              <option value="ACTIVE">সক্রিয় (Active)</option>
+              <option value="COMPLETED">সম্পন্ন (Completed)</option>
+              <option value="PAUSED">স্থগিত (Paused)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="dpsAccountError" class="t-rose" style="display: none; font-size: 0.82rem; font-weight: 700;"></div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.55rem; margin-top: 0.35rem;">
+          <button id="cancelDpsAccountModalBtn" type="button" class="g-btn">বাতিল</button>
+          <button type="submit" class="g-btn g-btn-primary">সংরক্ষণ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 2: ADD / EDIT DPS TRANSACTION (DEPOSIT / WITHDRAW / INTEREST)
+  ======================================================================== -->
+  <div id="dpsTxModal" class="modal-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="dpsTxModalTitle">
+    <div class="glass-modal-card" style="width: 100%; max-width: 500px; padding: 1.4rem; max-height: 92vh; overflow-y: auto;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+        <h3 id="dpsTxModalTitle" style="margin: 0; font-size: 1.12rem; font-weight: 700;">ডিপিএস লেনদেন এন্ট্রি</h3>
+        <button id="closeDpsTxModalBtn" type="button" class="g-btn g-btn-icon" aria-label="বন্ধ করুন">✕</button>
+      </div>
+
+      <form id="dpsTxForm" novalidate style="display: flex; flex-direction: column; gap: 0.85rem;">
+        <input type="hidden" id="dpsTxEditId" />
+
+        <div>
+          <label for="dpsTxAccountSelect" class="g-label">ডিপিএস একাউন্ট *</label>
+          <select id="dpsTxAccountSelect" required class="g-select"></select>
+        </div>
+
+        <div>
+          <label for="dpsTxTypeSelect" class="g-label">লেনদেনের ধরন *</label>
+          <select id="dpsTxTypeSelect" class="g-select">
+            <option value="DPS_DEPOSIT">কিস্তি / জমা (Deposit)</option>
+            <option value="DPS_WITHDRAW">উত্তোলন / এনক্যাশমেন্ট (Withdrawal)</option>
+            <option value="DPS_INTEREST">মুনাফা / বোনাস সমন্বয় (Interest/Bonus)</option>
+          </select>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.8rem;">
+          <div>
+            <label for="dpsTxAmount" class="g-label">পরিমাণ (৳) *</label>
+            <input id="dpsTxAmount" type="number" min="0.01" step="any" required class="g-input num-font" placeholder="2000" />
+          </div>
+          <div>
+            <label for="dpsTxDate" class="g-label">তারিখ *</label>
+            <input id="dpsTxDate" type="date" required class="g-input num-font" />
+          </div>
+        </div>
+
+        <div>
+          <label for="dpsTxRemark" class="g-label">মন্তব্য / কিস্তির বিবরণ</label>
+          <input id="dpsTxRemark" type="text" class="g-input" placeholder="যেমন: নভেম্বর কিস্তি বা মুনাফা যুক্ত" />
+        </div>
+
+        <div id="dpsTxError" class="t-rose" style="display: none; font-size: 0.82rem; font-weight: 700;"></div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.55rem; margin-top: 0.35rem;">
+          <button id="cancelDpsTxModalBtn" type="button" class="g-btn">বাতিল</button>
+          <button type="submit" class="g-btn g-btn-emerald">হিসাবে যুক্ত করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 3: CUSTOM CONFIRMATION MODAL (NO NATIVE confirm())
+  ======================================================================== -->
+  <div id="confirmDialogModal" class="modal-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="confirmDialogTitle">
+    <div class="glass-modal-card" style="width: 100%; max-width: 420px; padding: 1.35rem;">
+      <h3 id="confirmDialogTitle" style="margin: 0; font-size: 1.08rem; font-weight: 700;">নিশ্চিত করুন</h3>
+      <p id="confirmDialogMessage" class="t-sec" style="margin: 0.5rem 0 1.15rem; font-size: 0.9rem;"></p>
+      <div style="display: flex; justify-content: flex-end; gap: 0.6rem;">
+        <button id="confirmDialogCancel" type="button" class="g-btn">বাতিল</button>
+        <button id="confirmDialogOk" type="button" class="g-btn g-btn-rose">মুছে ফেলুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       PURE VANILLA JAVASCRIPT ENGINE
+       State persistence via localStorage, safe JSON validation, null-safe DOM,
+       Bengali currency (৳) & date formatting, Expense + DPS logic.
+  ======================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "my_expense_apps_dps_v1";
+      const THEME_KEY = "my_expense_apps_theme_v1";
+
+      const INITIAL_SEED = {
+        expenses: [
+          {
+            id: "exp-101",
+            type: "INCOME",
+            amount: 35000,
+            category: "ব্যবসা/অন্যান্য",
+            method: "ব্যাংক",
+            date: "2026-11-01",
+            note: "মাসিক আয় / সম্মানী"
+          },
+          {
+            id: "exp-102",
+            type: "EXPENSE",
+            amount: 3200,
+            category: "বাজার",
+            method: "ক্যাশ",
+            date: "2026-11-04",
+            note: "সাপ্তাহিক কাঁচাবাজার ও মুদি"
+          },
+          {
+            id: "exp-103",
+            type: "EXPENSE",
+            amount: 1450,
+            category: "বিল",
+            method: "বিকাশ",
+            date: "2026-11-08",
+            note: "বিদ্যুৎ ও ইন্টারনেট বিল"
+          },
+          {
+            id: "exp-104",
+            type: "EXPENSE",
+            amount: 650,
+            category: "যাতায়াত",
+            method: "নগদ",
+            date: "2026-11-14",
+            note: "অফিস ও যাতায়াত ভাড়া"
+          },
+          {
+            id: "exp-105",
+            type: "EXPENSE",
+            amount: 520,
+            category: "খাবার",
+            method: "রকেট",
+            date: "2026-11-20",
+            note: "দুপুরের খাবার"
+          }
+        ],
+        dpsAccounts: [
+          {
+            id: "dps-acc-1",
+            planName: "সঞ্চয় ডিপিএস প্ল্যান",
+            institution: "সোনালী ব্যাংক",
+            installmentAmount: 2000,
+            tenureMonths: 36,
+            interestRate: 9.0,
+            startDate: "2026-01-10",
+            status: "ACTIVE"
+          },
+          {
+            id: "dps-acc-2",
+            planName: "ভবিষ্যৎ সঞ্চয় ডিপিএস",
+            institution: "ইসলামী ব্যাংক",
+            installmentAmount: 1500,
+            tenureMonths: 24,
+            interestRate: 8.5,
+            startDate: "2026-04-01",
+            status: "ACTIVE"
+          }
+        ],
+        dpsTransactions: [
+          {
+            id: "dps-tx-1",
+            accountId: "dps-acc-1",
+            type: "DPS_DEPOSIT",
+            amount: 2000,
+            date: "2026-01-10",
+            remark: "১ম কিস্তি জমা"
+          },
+          {
+            id: "dps-tx-2",
+            accountId: "dps-acc-1",
+            type: "DPS_DEPOSIT",
+            amount: 2000,
+            date: "2026-02-10",
+            remark: "২য় কিস্তি জমা"
+          },
+          {
+            id: "dps-tx-3",
+            accountId: "dps-acc-1",
+            type: "DPS_INTEREST",
+            amount: 180,
+            date: "2026-06-30",
+            remark: "অর্ধবার্ষিক মুনাফা"
+          },
+          {
+            id: "dps-tx-4",
+            accountId: "dps-acc-2",
+            type: "DPS_DEPOSIT",
+            amount: 1500,
+            date: "2026-04-01",
+            remark: "১ম কিস্তি জমা"
+          }
+        ]
+      };
+
+      const state = {
+        activeTab: "overview",
+        expenses: [],
+        dpsAccounts: [],
+        dpsTransactions: [],
+        filters: {
+          expSearch: "",
+          expMonth: "",
+          expType: "ALL",
+          expCategory: "ALL",
+          dpsAccountId: "ALL",
+          dpsType: "ALL",
+          ledgerSearch: "",
+          ledgerSource: "ALL",
+          ledgerDpsAccount: "ALL"
+        }
+      };
+
+      let confirmCallback = null;
+
+      // Safe DOM getter
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      // =======================================================================
+      // BENGALI FORMATTING & VALIDATION HELPERS
+      // =======================================================================
+      function toBnDigits(input) {
+        const bn = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+        return String(input ?? "").replace(/\d/g, (d) => bn[Number(d)]);
+      }
+
+      function formatBDT(value) {
+        const num = Number(value);
+        const safeNum = Number.isFinite(num) ? num : 0;
+        const formatted = safeNum.toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+        return "৳" + toBnDigits(formatted);
+      }
+
+      function formatBnDate(isoDate) {
+        if (!isoDate || typeof isoDate !== "string") return "—";
+        const parts = isoDate.split("-");
+        if (parts.length !== 3) return toBnDigits(isoDate);
+        const months = [
+          "জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন",
+          "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"
+        ];
+        const y = Number(parts[0]);
+        const m = Number(parts[1]) - 1;
+        const d = Number(parts[2]);
+        if (!Number.isFinite(y) || !Number.isFinite(d) || m < 0 || m > 11) {
+          return toBnDigits(isoDate);
+        }
+        return `${toBnDigits(d)} ${months[m]}, ${toBnDigits(y)}`;
+      }
+
+      function todayISO() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function makeId(prefix) {
+        return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function showToast(message, tone) {
+        const stack = $("toastStack");
+        if (!stack) return;
+        const el = document.createElement("div");
+        el.className = "toast-item";
+        const iconMap = {
+          success: "✅",
+          error: "⚠️",
+          info: "ℹ️"
+        };
+        const colorClass =
+          tone === "error" ? "t-rose" : tone === "success" ? "t-emerald" : "t-sky";
+        el.innerHTML = `<span class="${colorClass}">${iconMap[tone] || iconMap.info}</span><span>${escapeHtml(message)}</span>`;
+        stack.appendChild(el);
+
+        setTimeout(() => {
+          el.style.opacity = "0";
+          el.style.transform = "translateY(-8px)";
+          setTimeout(() => el.remove(), 260);
+        }, 3000);
+      }
+
+      // =======================================================================
+      // STORAGE & THEME
+      // =======================================================================
+      function saveToStorage() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              expenses: state.expenses,
+              dpsAccounts: state.dpsAccounts,
+              dpsTransactions: state.dpsTransactions
+            })
+          );
+        } catch (err) {
+          showToast("ব্রাউজারে ডেটা সংরক্ষণ করা যায়নি।", "error");
+        }
+      }
+
+      function loadFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            state.expenses = INITIAL_SEED.expenses.slice();
+            state.dpsAccounts = INITIAL_SEED.dpsAccounts.slice();
+            state.dpsTransactions = INITIAL_SEED.dpsTransactions.slice();
+            saveToStorage();
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          if (
+            parsed &&
+            Array.isArray(parsed.expenses) &&
+            Array.isArray(parsed.dpsAccounts) &&
+            Array.isArray(parsed.dpsTransactions)
+          ) {
+            state.expenses = parsed.expenses;
+            state.dpsAccounts = parsed.dpsAccounts;
+            state.dpsTransactions = parsed.dpsTransactions;
+          } else {
+            state.expenses = INITIAL_SEED.expenses.slice();
+            state.dpsAccounts = INITIAL_SEED.dpsAccounts.slice();
+            state.dpsTransactions = INITIAL_SEED.dpsTransactions.slice();
+          }
+        } catch (err) {
+          state.expenses = INITIAL_SEED.expenses.slice();
+          state.dpsAccounts = INITIAL_SEED.dpsAccounts.slice();
+          state.dpsTransactions = INITIAL_SEED.dpsTransactions.slice();
+          showToast("পূর্বের ডেটা লোড করতে সমস্যা হয়েছে, ডিফল্ট ডেটা চালু হয়েছে।", "info");
+        }
+      }
+
+      function applyTheme(themeName) {
+        const mode = themeName === "daylight" ? "daylight" : "aurora";
+        document.documentElement.setAttribute("data-theme", mode);
+        try {
+          localStorage.setItem(THEME_KEY, mode);
+        } catch (_) {}
+
+        const iconEl = $("themeBadgeIcon");
+        const textEl = $("themeBadgeText");
+        if (iconEl && textEl) {
+          if (mode === "daylight") {
+            iconEl.textContent = "🌙";
+            textEl.textContent = "ডার্ক গ্লাস";
+          } else {
+            iconEl.textContent = "☀️";
+            textEl.textContent = "লাইট গ্লাস";
+          }
+        }
+      }
+
+      function initTheme() {
+        let saved = "aurora";
+        try {
+          saved = localStorage.getItem(THEME_KEY) || "aurora";
+        } catch (_) {}
+        applyTheme(saved);
+      }
+
+      // =======================================================================
+      // DPS MATH & AGGREGATIONS
+      // =======================================================================
+      function calcEstimatedDpsInterest(monthlyAmount, months, annualRatePercent) {
+        const pmt = Math.max(0, Number(monthlyAmount) || 0);
+        const n = Math.max(0, Math.floor(Number(months) || 0));
+        const rate = Math.max(0, Number(annualRatePercent) || 0) / 100;
+        if (pmt <= 0 || n <= 0 || rate <= 0) return 0;
+        // Average holding time in years for monthly installments over n months: n*(n+1)/(2*12)
+        const avgYears = (n * (n + 1)) / 24;
+        return pmt * n * rate * avgYears;
+      }
+
+      function getDpsAccountMetrics(account) {
+        let deposited = 0;
+        let withdrawn = 0;
+        let interest = 0;
+        let depositCount = 0;
+
+        for (const tx of state.dpsTransactions) {
+          if (tx.accountId !== account.id) continue;
+          const amt = Math.max(0, Number(tx.amount) || 0);
+          if (tx.type === "DPS_DEPOSIT") {
+            deposited += amt;
+            depositCount += 1;
+          } else if (tx.type === "DPS_WITHDRAW") {
+            withdrawn += amt;
+          } else if (tx.type === "DPS_INTEREST") {
+            interest += amt;
+          }
+        }
+
+        const balance = deposited + interest - withdrawn;
+        const monthlyInst = Math.max(1, Number(account.installmentAmount) || 1);
+        const paidInstallments = Math.floor(deposited / monthlyInst);
+        const tenure = Math.max(1, Math.floor(Number(account.tenureMonths) || 1));
+        const progressPct = Math.min(100, Math.round((paidInstallments / tenure) * 100));
+
+        const targetPrincipal = (Number(account.installmentAmount) || 0) * tenure;
+        const estInterest = calcEstimatedDpsInterest(
+          account.installmentAmount,
+          account.tenureMonths,
+          account.interestRate
+        );
+        const estMaturity = targetPrincipal + estInterest;
+
+        return {
+          deposited,
+          withdrawn,
+          interest,
+          balance,
+          depositCount,
+          paidInstallments,
+          tenure,
+          progressPct,
+          estMaturity
+        };
+      }
+
+      function getSummaryTotals() {
+        let totalIncome = 0;
+        let totalExpense = 0;
+        let incomeCount = 0;
+        let expenseCount = 0;
+
+        for (const item of state.expenses) {
+          const amt = Math.max(0, Number(item.amount) || 0);
+          if (item.type === "INCOME") {
+            totalIncome += amt;
+            incomeCount += 1;
+          } else {
+            totalExpense += amt;
+            expenseCount += 1;
+          }
+        }
+
+        let totalDpsDeposited = 0;
+        let totalDpsBalance = 0;
+
+        for (const acc of state.dpsAccounts) {
+          const m = getDpsAccountMetrics(acc);
+          totalDpsDeposited += m.deposited;
+          totalDpsBalance += m.balance;
+        }
+
+        // Net cash/liquid balance after expenses and net DPS savings
+        const cashNetBalance = totalIncome - totalExpense - totalDpsBalance;
+
+        return {
+          totalIncome,
+          totalExpense,
+          incomeCount,
+          expenseCount,
+          totalDpsDeposited,
+          totalDpsBalance,
+          cashNetBalance,
+          dpsAccountCount: state.dpsAccounts.length
+        };
+      }
+
+      // =======================================================================
+      // RENDERING: SUMMARY, CATEGORY BREAKDOWN, EXPENSES, DPS & LEDGER
+      // =======================================================================
+      function renderSummaryCards() {
+        const s = getSummaryTotals();
+        if ($("pillNetBalance")) $("pillNetBalance").textContent = formatBDT(s.cashNetBalance);
+        if ($("pillTotalExpense")) $("pillTotalExpense").textContent = formatBDT(s.totalExpense);
+        if ($("pillTotalDps")) $("pillTotalDps").textContent = formatBDT(s.totalDpsDeposited);
+
+        if ($("sumTotalIncome")) $("sumTotalIncome").textContent = formatBDT(s.totalIncome);
+        if ($("sumIncomeMeta")) $("sumIncomeMeta").textContent = `${toBnDigits(s.incomeCount)}টি আয় এন্ট্রি`;
+
+        if ($("sumTotalExpense")) $("sumTotalExpense").textContent = formatBDT(s.totalExpense);
+        if ($("sumExpenseMeta")) $("sumExpenseMeta").textContent = `${toBnDigits(s.expenseCount)}টি খরচ এন্ট্রি`;
+
+        if ($("sumTotalDpsBalance")) $("sumTotalDpsBalance").textContent = formatBDT(s.totalDpsBalance);
+        if ($("sumDpsMeta")) $("sumDpsMeta").textContent = `${toBnDigits(s.dpsAccountCount)}টি ডিপিএস একাউন্ট`;
+
+        if ($("sumCashNetBalance")) $("sumCashNetBalance").textContent = formatBDT(s.cashNetBalance);
+      }
+
+      function renderCategoryBreakdown() {
+        const container = $("categoryBreakdownList");
+        if (!container) return;
+
+        const categories = ["খাবার", "যাতায়াত", "বাজার", "বিল", "ব্যক্তিগত", "ব্যবসা/অন্যান্য"];
+        const totals = {};
+        let grandExpense = 0;
+
+        for (const cat of categories) totals[cat] = 0;
+
+        for (const item of state.expenses) {
+          if (item.type !== "EXPENSE") continue;
+          const amt = Math.max(0, Number(item.amount) || 0);
+          grandExpense += amt;
+          if (Object.prototype.hasOwnProperty.call(totals, item.category)) {
+            totals[item.category] += amt;
+          } else {
+            totals["ব্যবসা/অন্যান্য"] += amt;
+          }
+        }
+
+        container.innerHTML = categories
+          .map((cat) => {
+            const val = totals[cat];
+            const pct = grandExpense > 0 ? Math.min(100, Math.round((val / grandExpense) * 100)) : 0;
+            return `
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; margin-bottom: 0.3rem;">
+                  <span style="font-weight: 600;">${escapeHtml(cat)}</span>
+                  <span class="num-font t-sec"><strong>${formatBDT(val)}</strong> (${toBnDigits(pct)}%)</span>
+                </div>
+                <div class="cat-bar-track">
+                  <div class="cat-bar-fill" style="width: ${pct}%;"></div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function getFilteredExpenses() {
+        const q = state.filters.expSearch.trim().toLowerCase();
+        const month = state.filters.expMonth;
+        const type = state.filters.expType;
+        const cat = state.filters.expCategory;
+
+        return state.expenses
+          .filter((item) => {
+            if (type !== "ALL" && item.type !== type) return false;
+            if (cat !== "ALL" && item.category !== cat) return false;
+            if (month && (!item.date || !item.date.startsWith(month))) return false;
+            if (q) {
+              const hay = `${item.note || ""} ${item.category || ""} ${item.method || ""}`.toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          })
+          .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      }
+
+      function renderExpenseTable() {
+        const tbody = $("expenseTableBody");
+        const badge = $("expFilteredBadge");
+        if (!tbody) return;
+
+        const list = getFilteredExpenses();
+        let netFiltered = 0;
+        for (const item of list) {
+          const amt = Math.max(0, Number(item.amount) || 0);
+          netFiltered += item.type === "INCOME" ? amt : -amt;
+        }
+        if (badge) {
+          badge.textContent = `${toBnDigits(list.length)}টি এন্ট্রি • ${formatBDT(netFiltered)}`;
+        }
+
+        if (list.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 2rem 1rem;" class="t-mut">
+                কোনো খরচ বা আয়ের এন্ট্রি পাওয়া যায়নি। নতুন এন্ট্রি যোগ করুন।
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = list
+          .map((item) => {
+            const isIncome = item.type === "INCOME";
+            const badgeHtml = isIncome
+              ? `<span class="badge badge-income">➕ আয়</span>`
+              : `<span class="badge badge-expense">➖ খরচ</span>`;
+            const amtClass = isIncome ? "t-emerald" : "t-rose";
+            const sign = isIncome ? "+" : "-";
+
+            return `
+              <tr>
+                <td class="num-font" style="white-space: nowrap;">${escapeHtml(formatBnDate(item.date))}</td>
+                <td style="white-space: nowrap;">${badgeHtml}</td>
+                <td style="font-weight: 600;">${escapeHtml(item.category)}</td>
+                <td><span class="badge badge-dps-deposit">${escapeHtml(item.method)}</span></td>
+                <td class="t-sec">${item.note ? escapeHtml(item.note) : `<span class="t-mut">—</span>`}</td>
+                <td class="num-font ${amtClass}" style="text-align: right; font-weight: 800; white-space: nowrap;">
+                  ${sign}${formatBDT(item.amount)}
+                </td>
+                <td style="text-align: center; white-space: nowrap;" class="no-print">
+                  <button type="button" class="g-btn g-btn-icon" title="এডিট করুন" onclick="window.__editExpense('${escapeHtml(item.id)}')">✏️</button>
+                  <button type="button" class="g-btn g-btn-icon" title="মুছে ফেলুন" onclick="window.__deleteExpense('${escapeHtml(item.id)}')">🗑️</button>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      function renderDpsAccounts() {
+        const grid = $("dpsAccountsGrid");
+        const clearBtn = $("clearDpsAccountFilterBtn");
+        if (!grid) return;
+
+        if (clearBtn) {
+          clearBtn.style.display = state.filters.dpsAccountId !== "ALL" ? "inline-flex" : "none";
+        }
+
+        if (state.dpsAccounts.length === 0) {
+          grid.innerHTML = `
+            <div class="glass-card" style="grid-column: 1 / -1; padding: 2rem; text-align: center;">
+              <div style="font-size: 2rem; margin-bottom: 0.4rem;">🏦</div>
+              <h3 style="margin: 0; font-size: 1rem; font-weight: 700;">এখনও কোনো ডিপিএস একাউন্ট যুক্ত করা হয়নি</h3>
+              <p class="t-mut" style="margin: 0.3rem 0 0.9rem; font-size: 0.85rem;">
+                নতুন ডিপিএস একাউন্ট তৈরি করে কিস্তি জমা ও মুনাফার হিসাব রাখুন।
+              </p>
+              <button type="button" class="g-btn g-btn-primary" onclick="window.__openDpsAccountModal()">
+                <span>➕</span><span>নতুন ডিপিএস একাউন্ট</span>
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = state.dpsAccounts
+          .map((acc) => {
+            const m = getDpsAccountMetrics(acc);
+            const isSelected = state.filters.dpsAccountId === acc.id;
+            const statusText =
+              acc.status === "COMPLETED" ? "সম্পন্ন" : acc.status === "PAUSED" ? "স্থগিত" : "সক্রিয়";
+
+            return `
+              <div class="glass-card glass-card-hover" style="padding: 1.15rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.9rem; ${
+                isSelected ? "border-color: var(--accent-sky);" : ""
+              }">
+                <div>
+                  <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem;">
+                    <div>
+                      <span class="badge badge-dps-interest">${escapeHtml(acc.institution)}</span>
+                      <span class="badge badge-dps-deposit" style="margin-left: 0.25rem;">${escapeHtml(statusText)}</span>
+                      <h3 style="margin: 0.45rem 0 0; font-size: 1.05rem; font-weight: 700;">${escapeHtml(acc.planName)}</h3>
+                    </div>
+                    <div style="display: flex; gap: 0.3rem;" class="no-print">
+                      <button type="button" class="g-btn g-btn-icon" title="এডিট" onclick="window.__editDpsAccount('${escapeHtml(acc.id)}')">✏️</button>
+                      <button type="button" class="g-btn g-btn-icon" title="মুছে ফেলুন" onclick="window.__deleteDpsAccount('${escapeHtml(acc.id)}')">🗑️</button>
+                    </div>
+                  </div>
+
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; margin-top: 0.85rem;">
+                    <div class="glass-card" style="padding: 0.65rem 0.75rem; border-radius: 14px;">
+                      <span class="t-mut" style="font-size: 0.72rem;">বর্তমান স্থিতি</span>
+                      <div class="num-font t-sky" style="font-size: 1.05rem; font-weight: 800;">${formatBDT(m.balance)}</div>
+                    </div>
+                    <div class="glass-card" style="padding: 0.65rem 0.75rem; border-radius: 14px;">
+                      <span class="t-mut" style="font-size: 0.72rem;">মাসিক কিস্তি ও হার</span>
+                      <div class="num-font" style="font-size: 0.92rem; font-weight: 700;">
+                        ${formatBDT(acc.installmentAmount)} <span class="t-mut" style="font-size: 0.75rem;">(${toBnDigits(acc.interestRate)}%)</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style="display: flex; justify-content: space-between; font-size: 0.78rem; margin-top: 0.65rem;" class="t-sec num-font">
+                    <span>জমা: <strong class="t-emerald">${formatBDT(m.deposited)}</strong></span>
+                    <span>আনুমানিক মেয়াদপূর্তি: <strong class="t-amber">${formatBDT(m.estMaturity)}</strong></span>
+                  </div>
+
+                  <div style="margin-top: 0.75rem;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.76rem; margin-bottom: 0.3rem;">
+                      <span class="t-mut num-font">কিস্তি: ${toBnDigits(m.paidInstallments)} / ${toBnDigits(m.tenure)} মাস</span>
+                      <span class="num-font t-emerald" style="font-weight: 700;">${toBnDigits(m.progressPct)}%</span>
+                    </div>
+                    <div class="progress-track">
+                      <div class="progress-fill" style="width: ${m.progressPct}%;"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display: flex; gap: 0.45rem; padding-top: 0.55rem; border-top: 1px solid var(--glass-border);" class="no-print">
+                  <button type="button" class="g-btn g-btn-emerald g-btn-sm" style="flex: 1;" onclick="window.__openDpsTxForAccount('${escapeHtml(acc.id)}', 'DPS_DEPOSIT')">
+                    <span>➕</span><span>কিস্তি জমা</span>
+                  </button>
+                  <button type="button" class="g-btn g-btn-sm" style="flex: 1;" onclick="window.__openDpsTxForAccount('${escapeHtml(acc.id)}', 'DPS_WITHDRAW')">
+                    <span>➖</span><span>উত্তোলন</span>
+                  </button>
+                  <button type="button" class="g-btn g-btn-sm" title="এই একাউন্টের লেনদেন দেখুন" onclick="window.__filterDpsByAccount('${escapeHtml(acc.id)}')">
+                    <span>🔍</span>
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function populateDpsSelects() {
+        const accMap = new Map(state.dpsAccounts.map((a) => [a.id, a]));
+        const selects = [
+          { el: $("dpsFilterAccountSelect"), includeAll: true, current: state.filters.dpsAccountId },
+          { el: $("ledgerDpsAccountFilter"), includeAll: true, current: state.filters.ledgerDpsAccount },
+          { el: $("dpsTxAccountSelect"), includeAll: false, current: $("dpsTxAccountSelect") ? $("dpsTxAccountSelect").value : "" }
+        ];
+
+        for (const item of selects) {
+          if (!item.el) continue;
+          item.el.innerHTML = "";
+          if (item.includeAll) {
+            const allOpt = document.createElement("option");
+            allOpt.value = "ALL";
+            allOpt.textContent = "সকল ডিপিএস একাউন্ট";
+            item.el.appendChild(allOpt);
+          }
+          for (const acc of state.dpsAccounts) {
+            const opt = document.createElement("option");
+            opt.value = acc.id;
+            opt.textContent = `${acc.planName} (${acc.institution})`;
+            item.el.appendChild(opt);
+          }
+          if (item.includeAll) {
+            item.el.value = item.current === "ALL" || accMap.has(item.current) ? item.current : "ALL";
+          } else if (state.dpsAccounts.length > 0) {
+            item.el.value = accMap.has(item.current) ? item.current : state.dpsAccounts[0].id;
+          }
+        }
+
+        if ($("dpsFilterAccountSelect")) state.filters.dpsAccountId = $("dpsFilterAccountSelect").value;
+        if ($("ledgerDpsAccountFilter")) state.filters.ledgerDpsAccount = $("ledgerDpsAccountFilter").value;
+      }
+
+      function getDpsTxBadge(type) {
+        if (type === "DPS_WITHDRAW") {
+          return { label: "উত্তোলন", cls: "badge-dps-withdraw", sign: "-", amtCls: "t-amber" };
+        }
+        if (type === "DPS_INTEREST") {
+          return { label: "মুনাফা / বোনাস", cls: "badge-dps-interest", sign: "+", amtCls: "t-violet" };
+        }
+        return { label: "কিস্তি / জমা", cls: "badge-dps-deposit", sign: "+", amtCls: "t-sky" };
+      }
+
+      function renderDpsTxTable() {
+        const tbody = $("dpsTxTableBody");
+        if (!tbody) return;
+
+        const accMap = new Map(state.dpsAccounts.map((a) => [a.id, a]));
+        const list = state.dpsTransactions
+          .filter((tx) => {
+            if (state.filters.dpsAccountId !== "ALL" && tx.accountId !== state.filters.dpsAccountId) return false;
+            if (state.filters.dpsType !== "ALL" && tx.type !== state.filters.dpsType) return false;
+            return true;
+          })
+          .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+        if (list.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" style="text-align: center; padding: 2rem 1rem;" class="t-mut">
+                কোনো ডিপিএস লেনদেন পাওয়া যায়নি।
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = list
+          .map((tx) => {
+            const acc = accMap.get(tx.accountId);
+            const meta = getDpsTxBadge(tx.type);
+            const accLabel = acc
+              ? `<strong>${escapeHtml(acc.planName)}</strong> <span class="t-mut" style="font-size: 0.78rem;">(${escapeHtml(acc.institution)})</span>`
+              : `<span class="t-rose">একাউন্ট অপসারিত</span>`;
+
+            return `
+              <tr>
+                <td class="num-font" style="white-space: nowrap;">${escapeHtml(formatBnDate(tx.date))}</td>
+                <td>${accLabel}</td>
+                <td style="white-space: nowrap;"><span class="badge ${meta.cls}">${meta.label}</span></td>
+                <td class="t-sec">${tx.remark ? escapeHtml(tx.remark) : `<span class="t-mut">—</span>`}</td>
+                <td class="num-font ${meta.amtCls}" style="text-align: right; font-weight: 800; white-space: nowrap;">
+                  ${meta.sign}${formatBDT(tx.amount)}
+                </td>
+                <td style="text-align: center; white-space: nowrap;" class="no-print">
+                  <button type="button" class="g-btn g-btn-icon" title="এডিট" onclick="window.__editDpsTx('${escapeHtml(tx.id)}')">✏️</button>
+                  <button type="button" class="g-btn g-btn-icon" title="মুছে ফেলুন" onclick="window.__deleteDpsTx('${escapeHtml(tx.id)}')">🗑️</button>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      function renderUnifiedLedger() {
+        const tbody = $("unifiedLedgerBody");
+        const badge = $("unifiedLedgerBadge");
+        if (!tbody) return;
+
+        const accMap = new Map(state.dpsAccounts.map((a) => [a.id, a]));
+        const combined = [];
+
+        for (const exp of state.expenses) {
+          const isInc = exp.type === "INCOME";
+          combined.push({
+            id: exp.id,
+            source: isInc ? "INCOME_ITEM" : "EXPENSE_ITEM",
+            date: exp.date || "",
+            typeLabel: isInc ? "আয়" : "খরচ",
+            typeBadgeClass: isInc ? "badge-income" : "badge-expense",
+            accountOrCat: `${exp.category} (${exp.method})`,
+            dpsAccountId: "",
+            note: exp.note || "—",
+            amount: Math.max(0, Number(exp.amount) || 0),
+            sign: isInc ? "+" : "-",
+            amountClass: isInc ? "t-emerald" : "t-rose",
+            editFn: `window.__editExpense('${escapeHtml(exp.id)}')`,
+            delFn: `window.__deleteExpense('${escapeHtml(exp.id)}')`
+          });
+        }
+
+        for (const tx of state.dpsTransactions) {
+          const acc = accMap.get(tx.accountId);
+          const meta = getDpsTxBadge(tx.type);
+          combined.push({
+            id: tx.id,
+            source: tx.type,
+            date: tx.date || "",
+            typeLabel: `ডিপিএস • ${meta.label}`,
+            typeBadgeClass: meta.cls,
+            accountOrCat: acc ? `${acc.planName} (${acc.institution})` : "ডিপিএস একাউন্ট",
+            dpsAccountId: tx.accountId,
+            note: tx.remark || "—",
+            amount: Math.max(0, Number(tx.amount) || 0),
+            sign: meta.sign,
+            amountClass: meta.amtCls,
+            editFn: `window.__editDpsTx('${escapeHtml(tx.id)}')`,
+            delFn: `window.__deleteDpsTx('${escapeHtml(tx.id)}')`
+          });
+        }
+
+        const q = state.filters.ledgerSearch.trim().toLowerCase();
+        const srcFilter = state.filters.ledgerSource;
+        const dpsAccFilter = state.filters.ledgerDpsAccount;
+
+        const filtered = combined
+          .filter((row) => {
+            if (srcFilter !== "ALL" && row.source !== srcFilter) return false;
+            if (dpsAccFilter !== "ALL" && row.dpsAccountId !== dpsAccFilter) return false;
+            if (q) {
+              const hay = `${row.typeLabel} ${row.accountOrCat} ${row.note}`.toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          })
+          .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+        if (badge) {
+          badge.textContent = `${toBnDigits(filtered.length)}টি লেনদেন`;
+        }
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" style="text-align: center; padding: 2rem 1rem;" class="t-mut">
+                ফিল্টার অনুযায়ী কোনো লেনদেন পাওয়া যায়নি।
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = filtered
+          .map(
+            (row) => `
+              <tr>
+                <td class="num-font" style="white-space: nowrap;">${escapeHtml(formatBnDate(row.date))}</td>
+                <td style="white-space: nowrap;"><span class="badge ${row.typeBadgeClass}">${escapeHtml(row.typeLabel)}</span></td>
+                <td style="font-weight: 600;">${escapeHtml(row.accountOrCat)}</td>
+                <td class="t-sec">${escapeHtml(row.note)}</td>
+                <td class="num-font ${row.amountClass}" style="text-align: right; font-weight: 800; white-space: nowrap;">
+                  ${row.sign}${formatBDT(row.amount)}
+                </td>
+                <td style="text-align: center; white-space: nowrap;" class="no-print">
+                  <button type="button" class="g-btn g-btn-icon" title="এডিট" onclick="${row.editFn}">✏️</button>
+                  <button type="button" class="g-btn g-btn-icon" title="মুছে ফেলুন" onclick="${row.delFn}">🗑️</button>
+                </td>
+              </tr>
+            `
+          )
+          .join("");
+      }
+
+      function renderDpsCalculator() {
+        const instInput = $("calcInstallmentInput");
+        const tenureInput = $("calcTenureInput");
+        const rateInput = $("calcRateInput");
+        if (!instInput || !tenureInput || !rateInput) return;
+
+        const pmt = Math.max(0, Number(instInput.value) || 0);
+        const months = Math.max(0, Math.floor(Number(tenureInput.value) || 0));
+        const rate = Math.max(0, Number(rateInput.value) || 0);
+
+        const principal = pmt * months;
+        const interest = calcEstimatedDpsInterest(pmt, months, rate);
+        const maturity = principal + interest;
+
+        if ($("calcResPrincipal")) $("calcResPrincipal").textContent = formatBDT(principal);
+        if ($("calcResInterest")) $("calcResInterest").textContent = formatBDT(interest);
+        if ($("calcResMaturity")) $("calcResMaturity").textContent = formatBDT(maturity);
+      }
+
+      function renderAll() {
+        populateDpsSelects();
+        renderSummaryCards();
+        renderCategoryBreakdown();
+        renderExpenseTable();
+        renderDpsAccounts();
+        renderDpsTxTable();
+        renderUnifiedLedger();
+        renderDpsCalculator();
+      }
+
+      // =======================================================================
+      // NAVIGATION TABS
+      // =======================================================================
+      function switchTab(tabName) {
+        const validTabs = ["overview", "dps", "calculator", "ledger"];
+        const chosen = validTabs.includes(tabName) ? tabName : "overview";
+        state.activeTab = chosen;
+
+        document.querySelectorAll(".nav-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-tab") === chosen);
+        });
+
+        document.querySelectorAll(".tab-section").forEach((sec) => {
+          const secId = sec.id.replace("section-", "");
+          sec.classList.toggle("hidden-tab", secId !== chosen);
+        });
+      }
+
+      // =======================================================================
+      // EXPENSE / INCOME FORM HANDLERS
+      // =======================================================================
+      function setExpenseTypeUI(type) {
+        const isInc = type === "INCOME";
+        const val = isInc ? "INCOME" : "EXPENSE";
+        if ($("expTypeInput")) $("expTypeInput").value = val;
+
+        const expBtn = $("typeExpenseBtn");
+        const incBtn = $("typeIncomeBtn");
+        if (expBtn && incBtn) {
+          expBtn.className = isInc ? "g-btn" : "g-btn g-btn-rose";
+          incBtn.className = isInc ? "g-btn g-btn-emerald" : "g-btn";
+        }
+      }
+
+      function resetExpenseForm() {
+        if ($("expEditId")) $("expEditId").value = "";
+        if ($("expFormHeading")) $("expFormHeading").textContent = "নতুন খরচ বা আয় যোগ করুন";
+        if ($("expSubmitBtn")) $("expSubmitBtn").innerHTML = `<span>✓</span><span>হিসাবে সংরক্ষণ করুন</span>`;
+        if ($("expFormError")) {
+          $("expFormError").style.display = "none";
+          $("expFormError").textContent = "";
+        }
+        setExpenseTypeUI("EXPENSE");
+        if ($("expAmount")) $("expAmount").value = "";
+        if ($("expDate")) $("expDate").value = todayISO();
+        if ($("expCategory")) $("expCategory").value = "খাবার";
+        if ($("expMethod")) $("expMethod").value = "বিকাশ";
+        if ($("expNote")) $("expNote").value = "";
+      }
+
+      function showErrorBox(el, text) {
+        if (!el) return;
+        el.textContent = text;
+        el.style.display = "block";
+      }
+
+      function handleExpenseSubmit(e) {
+        e.preventDefault();
+        const errEl = $("expFormError");
+        if (errEl) {
+          errEl.style.display = "none";
+          errEl.textContent = "";
+        }
+
+        const editId = $("expEditId") ? $("expEditId").value : "";
+        const type = $("expTypeInput") && $("expTypeInput").value === "INCOME" ? "INCOME" : "EXPENSE";
+        const amount = Number($("expAmount") ? $("expAmount").value : 0);
+        const date = $("expDate") ? $("expDate").value : "";
+        const category = $("expCategory") ? $("expCategory").value : "ব্যবসা/অন্যান্য";
+        const method = $("expMethod") ? $("expMethod").value : "ক্যাশ";
+        const note = $("expNote") ? $("expNote").value.trim() : "";
+
+        if (!Number.isFinite(amount) || amount <= 0) {
+          showErrorBox(errEl, "অনুগ্রহ করে ০-এর বেশি সঠিক টাকার পরিমাণ লিখুন।");
+          return;
+        }
+        if (!date) {
+          showErrorBox(errEl, "অনুগ্রহ করে তারিখ নির্বাচন করুন।");
+          return;
+        }
+
+        if (editId) {
+          const idx = state.expenses.findIndex((x) => x.id === editId);
+          if (idx !== -1) {
+            state.expenses[idx] = { id: editId, type, amount, category, method, date, note };
+            showToast("এন্ট্রি সফলভাবে আপডেট হয়েছে।", "success");
+          }
+        } else {
+          state.expenses.unshift({
+            id: makeId("exp"),
+            type,
+            amount,
+            category,
+            method,
+            date,
+            note
+          });
+          showToast(type === "INCOME" ? "নতুন আয় যুক্ত হয়েছে।" : "নতুন খরচ যুক্ত হয়েছে।", "success");
+        }
+
+        saveToStorage();
+        renderAll();
+        resetExpenseForm();
+      }
+
+      // =======================================================================
+      // DPS ACCOUNT & TRANSACTION MODALS
+      // =======================================================================
+      function openModalById(id) {
+        const el = $(id);
+        if (el) el.classList.add("open");
+      }
+
+      function closeModalById(id) {
+        const el = $(id);
+        if (el) el.classList.remove("open");
+      }
+
+      function openDpsAccountModal(acc) {
+        const errEl = $("dpsAccountError");
+        if (errEl) {
+          errEl.style.display = "none";
+          errEl.textContent = "";
+        }
+
+        if (acc) {
+          if ($("dpsAccountModalTitle")) $("dpsAccountModalTitle").textContent = "ডিপিএস একাউন্ট এডিট করুন";
+          if ($("dpsEditId")) $("dpsEditId").value = acc.id;
+          if ($("dpsPlanName")) $("dpsPlanName").value = acc.planName || "";
+          if ($("dpsInstitution")) $("dpsInstitution").value = acc.institution || "";
+          if ($("dpsInstallment")) $("dpsInstallment").value = acc.installmentAmount ?? "";
+          if ($("dpsTenure")) $("dpsTenure").value = acc.tenureMonths ?? 24;
+          if ($("dpsRate")) $("dpsRate").value = acc.interestRate ?? 8.5;
+          if ($("dpsStartDate")) $("dpsStartDate").value = acc.startDate || todayISO();
+          if ($("dpsStatus")) $("dpsStatus").value = acc.status || "ACTIVE";
+        } else {
+          if ($("dpsAccountModalTitle")) $("dpsAccountModalTitle").textContent = "নতুন ডিপিএস একাউন্ট তৈরি";
+          if ($("dpsEditId")) $("dpsEditId").value = "";
+          if ($("dpsPlanName")) $("dpsPlanName").value = "";
+          if ($("dpsInstitution")) $("dpsInstitution").value = "";
+          if ($("dpsInstallment")) $("dpsInstallment").value = "2000";
+          if ($("dpsTenure")) $("dpsTenure").value = "36";
+          if ($("dpsRate")) $("dpsRate").value = "8.5";
+          if ($("dpsStartDate")) $("dpsStartDate").value = todayISO();
+          if ($("dpsStatus")) $("dpsStatus").value = "ACTIVE";
+        }
+
+        openModalById("dpsAccountModal");
+      }
+
+      function handleDpsAccountSubmit(e) {
+        e.preventDefault();
+        const errEl = $("dpsAccountError");
+        if (errEl) {
+          errEl.style.display = "none";
+          errEl.textContent = "";
+        }
+
+        const editId = $("dpsEditId") ? $("dpsEditId").value : "";
+        const planName = $("dpsPlanName") ? $("dpsPlanName").value.trim() : "";
+        const institution = $("dpsInstitution") ? $("dpsInstitution").value.trim() : "";
+        const installmentAmount = Number($("dpsInstallment") ? $("dpsInstallment").value : 0);
+        const tenureMonths = Math.floor(Number($("dpsTenure") ? $("dpsTenure").value : 0));
+        const interestRate = Number($("dpsRate") ? $("dpsRate").value || 0 : 0);
+        const startDate = $("dpsStartDate") ? $("dpsStartDate").value : "";
+        const status = $("dpsStatus") ? $("dpsStatus").value : "ACTIVE";
+
+        if (!planName) {
+          showErrorBox(errEl, "ডিপিএস প্ল্যান বা একাউন্টের নাম লিখুন।");
+          return;
+        }
+        if (!institution) {
+          showErrorBox(errEl, "ব্যাংক বা প্রতিষ্ঠানের নাম লিখুন।");
+          return;
+        }
+        if (!Number.isFinite(installmentAmount) || installmentAmount <= 0) {
+          showErrorBox(errEl, "মাসিক কিস্তির পরিমাণ ০-এর বেশি হতে হবে।");
+          return;
+        }
+        if (!Number.isFinite(tenureMonths) || tenureMonths < 1 || tenureMonths > 600) {
+          showErrorBox(errEl, "মেয়াদ ১ থেকে ৬০০ মাসের মধ্যে হতে হবে।");
+          return;
+        }
+        if (!Number.isFinite(interestRate) || interestRate < 0 || interestRate > 100) {
+          showErrorBox(errEl, "মুনাফার হার ০% থেকে ১০০%-এর মধ্যে হতে হবে।");
+          return;
+        }
+        if (!startDate) {
+          showErrorBox(errEl, "শুরুর তারিখ নির্বাচন করুন।");
+          return;
+        }
+
+        if (editId) {
+          const idx = state.dpsAccounts.findIndex((a) => a.id === editId);
+          if (idx !== -1) {
+            state.dpsAccounts[idx] = {
+              id: editId,
+              planName,
+              institution,
+              installmentAmount,
+              tenureMonths,
+              interestRate,
+              startDate,
+              status
+            };
+            showToast("ডিপিএস একাউন্ট আপডেট হয়েছে।", "success");
+          }
+        } else {
+          state.dpsAccounts.unshift({
+            id: makeId("dps-acc"),
+            planName,
+            institution,
+            installmentAmount,
+            tenureMonths,
+            interestRate,
+            startDate,
+            status
+          });
+          showToast("নতুন ডিপিএস একাউন্ট তৈরি হয়েছে।", "success");
+        }
+
+        saveToStorage();
+        renderAll();
+        closeModalById("dpsAccountModal");
+      }
+
+      function openDpsTxModal(txObj, presetAccountId, presetType) {
+        if (state.dpsAccounts.length === 0) {
+          showToast("আগে অন্তত একটি ডিপিএস একাউন্ট তৈরি করুন।", "error");
+          openDpsAccountModal(null);
+          return;
+        }
+
+        populateDpsSelects();
+        const errEl = $("dpsTxError");
+        if (errEl) {
+          errEl.style.display = "none";
+          errEl.textContent = "";
+        }
+
+        if (txObj) {
+          if ($("dpsTxModalTitle")) $("dpsTxModalTitle").textContent = "ডিপিএস লেনদেন এডিট করুন";
+          if ($("dpsTxEditId")) $("dpsTxEditId").value = txObj.id;
+          if ($("dpsTxAccountSelect")) $("dpsTxAccountSelect").value = txObj.accountId;
+          if ($("dpsTxTypeSelect")) $("dpsTxTypeSelect").value = txObj.type;
+          if ($("dpsTxAmount")) $("dpsTxAmount").value = txObj.amount;
+          if ($("dpsTxDate")) $("dpsTxDate").value = txObj.date || todayISO();
+          if ($("dpsTxRemark")) $("dpsTxRemark").value = txObj.remark || "";
+        } else {
+          if ($("dpsTxModalTitle")) $("dpsTxModalTitle").textContent = "ডিপিএস লেনদেন এন্ট্রি";
+          if ($("dpsTxEditId")) $("dpsTxEditId").value = "";
+          const chosenAccId =
+            presetAccountId && state.dpsAccounts.some((a) => a.id === presetAccountId)
+              ? presetAccountId
+              : state.dpsAccounts[0].id;
+          if ($("dpsTxAccountSelect")) $("dpsTxAccountSelect").value = chosenAccId;
+          const chosenType = presetType || "DPS_DEPOSIT";
+          if ($("dpsTxTypeSelect")) $("dpsTxTypeSelect").value = chosenType;
+
+          const acc = state.dpsAccounts.find((a) => a.id === chosenAccId);
+          if ($("dpsTxAmount")) {
+            $("dpsTxAmount").value =
+              chosenType === "DPS_DEPOSIT" && acc ? String(acc.installmentAmount) : "";
+          }
+          if ($("dpsTxDate")) $("dpsTxDate").value = todayISO();
+          if ($("dpsTxRemark")) $("dpsTxRemark").value = "";
+        }
+
+        openModalById("dpsTxModal");
+      }
+
+      function handleDpsTxSubmit(e) {
+        e.preventDefault();
+        const errEl = $("dpsTxError");
+        if (errEl) {
+          errEl.style.display = "none";
+          errEl.textContent = "";
+        }
+
+        const editId = $("dpsTxEditId") ? $("dpsTxEditId").value : "";
+        const accountId = $("dpsTxAccountSelect") ? $("dpsTxAccountSelect").value : "";
+        const type = $("dpsTxTypeSelect") ? $("dpsTxTypeSelect").value : "DPS_DEPOSIT";
+        const amount = Number($("dpsTxAmount") ? $("dpsTxAmount").value : 0);
+        const date = $("dpsTxDate") ? $("dpsTxDate").value : "";
+        const remark = $("dpsTxRemark") ? $("dpsTxRemark").value.trim() : "";
+
+        if (!accountId || !state.dpsAccounts.some((a) => a.id === accountId)) {
+          showErrorBox(errEl, "সঠিক ডিপিএস একাউন্ট নির্বাচন করুন।");
+          return;
+        }
+        if (!Number.isFinite(amount) || amount <= 0) {
+          showErrorBox(errEl, "টাকার পরিমাণ ০-এর বেশি হতে হবে।");
+          return;
+        }
+        if (!date) {
+          showErrorBox(errEl, "তারিখ নির্বাচন করুন।");
+          return;
+        }
+
+        if (editId) {
+          const idx = state.dpsTransactions.findIndex((t) => t.id === editId);
+          if (idx !== -1) {
+            state.dpsTransactions[idx] = { id: editId, accountId, type, amount, date, remark };
+            showToast("ডিপিএস লেনদেন আপডেট হয়েছে।", "success");
+          }
+        } else {
+          state.dpsTransactions.unshift({
+            id: makeId("dps-tx"),
+            accountId,
+            type,
+            amount,
+            date,
+            remark
+          });
+          showToast("ডিপিএস লেনদেন সংরক্ষিত হয়েছে।", "success");
+        }
+
+        saveToStorage();
+        renderAll();
+        closeModalById("dpsTxModal");
+      }
+
+      // =======================================================================
+      // CUSTOM CONFIRMATION MODAL
+      // =======================================================================
+      function askConfirm(title, message, onYes) {
+        if ($("confirmDialogTitle")) $("confirmDialogTitle").textContent = title;
+        if ($("confirmDialogMessage")) $("confirmDialogMessage").textContent = message;
+        confirmCallback = onYes;
+        openModalById("confirmDialogModal");
+      }
+
+      // =======================================================================
+      // GLOBAL ACTION HOOKS FOR TABLE & CARD BUTTONS
+      // =======================================================================
+      window.__editExpense = function (id) {
+        const item = state.expenses.find((x) => x.id === id);
+        if (!item) return;
+        switchTab("overview");
+        if ($("expEditId")) $("expEditId").value = item.id;
+        if ($("expFormHeading")) $("expFormHeading").textContent = "এন্ট্রি এডিট করুন";
+        if ($("expSubmitBtn")) $("expSubmitBtn").innerHTML = `<span>✓</span><span>আপডেট সংরক্ষণ করুন</span>`;
+        setExpenseTypeUI(item.type);
+        if ($("expAmount")) $("expAmount").value = item.amount;
+        if ($("expDate")) $("expDate").value = item.date || todayISO();
+        if ($("expCategory")) $("expCategory").value = item.category || "খাবার";
+        if ($("expMethod")) $("expMethod").value = item.method || "বিকাশ";
+        if ($("expNote")) $("expNote").value = item.note || "";
+        $("expenseForm")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      };
+
+      window.__deleteExpense = function (id) {
+        const item = state.expenses.find((x) => x.id === id);
+        if (!item) return;
+        askConfirm(
+          "এন্ট্রি মুছে ফেলবেন?",
+          `${formatBDT(item.amount)} টাকার এই এন্ট্রিটি স্থায়ীভাবে মুছে ফেলা হবে।`,
+          () => {
+            state.expenses = state.expenses.filter((x) => x.id !== id);
+            if ($("expEditId") && $("expEditId").value === id) resetExpenseForm();
+            saveToStorage();
+            renderAll();
+            showToast("এন্ট্রি মুছে ফেলা হয়েছে।", "info");
+          }
+        );
+      };
+
+      window.__openDpsAccountModal = function () {
+        openDpsAccountModal(null);
+      };
+
+      window.__editDpsAccount = function (id) {
+        const acc = state.dpsAccounts.find((a) => a.id === id);
+        if (acc) openDpsAccountModal(acc);
+      };
+
+      window.__deleteDpsAccount = function (id) {
+        const acc = state.dpsAccounts.find((a) => a.id === id);
+        if (!acc) return;
+        const txCount = state.dpsTransactions.filter((t) => t.accountId === id).length;
+        const extra = txCount > 0 ? ` এর সাথে যুক্ত ${toBnDigits(txCount)}টি ডিপিএস লেনদেনও মুছে যাবে।` : "";
+        askConfirm(
+          "ডিপিএস একাউন্ট মুছে ফেলবেন?",
+          `"${acc.planName}" (${acc.institution}) একাউন্টটি মুছে ফেলা হবে।${extra}`,
+          () => {
+            state.dpsAccounts = state.dpsAccounts.filter((a) => a.id !== id);
+            state.dpsTransactions = state.dpsTransactions.filter((t) => t.accountId !== id);
+            if (state.filters.dpsAccountId === id) state.filters.dpsAccountId = "ALL";
+            if (state.filters.ledgerDpsAccount === id) state.filters.ledgerDpsAccount = "ALL";
+            saveToStorage();
+            renderAll();
+            showToast("ডিপিএস একাউন্ট মুছে ফেলা হয়েছে।", "info");
+          }
+        );
+      };
+
+      window.__openDpsTxForAccount = function (accountId, type) {
+        openDpsTxModal(null, accountId, type);
+      };
+
+      window.__filterDpsByAccount = function (accountId) {
+        state.filters.dpsAccountId = state.filters.dpsAccountId === accountId ? "ALL" : accountId;
+        if ($("dpsFilterAccountSelect")) $("dpsFilterAccountSelect").value = state.filters.dpsAccountId;
+        renderDpsAccounts();
+        renderDpsTxTable();
+      };
+
+      window.__editDpsTx = function (id) {
+        const tx = state.dpsTransactions.find((t) => t.id === id);
+        if (tx) openDpsTxModal(tx);
+      };
+
+      window.__deleteDpsTx = function (id) {
+        const tx = state.dpsTransactions.find((t) => t.id === id);
+        if (!tx) return;
+        askConfirm(
+          "ডিপিএস লেনদেন মুছে ফেলবেন?",
+          `${formatBDT(tx.amount)} টাকার এই ডিপিএস লেনদেনটি মুছে ফেলা হবে।`,
+          () => {
+            state.dpsTransactions = state.dpsTransactions.filter((t) => t.id !== id);
+            saveToStorage();
+            renderAll();
+            showToast("ডিপিএস লেনদেন মুছে ফেলা হয়েছে।", "info");
+          }
+        );
+      };
+
+      // =======================================================================
+      // BACKUP EXPORT, RESTORE IMPORT & PRINT
+      // =======================================================================
+      function exportBackupJson() {
+        try {
+          const payload = {
+            app: "MY_EXPENSE_APPS_WITH_DPS",
+            exportedAt: new Date().toISOString(),
+            expenses: state.expenses,
+            dpsAccounts: state.dpsAccounts,
+            dpsTransactions: state.dpsTransactions
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = `my-expense-dps-backup-${todayISO()}.json`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          URL.revokeObjectURL(url);
+          showToast("ব্যাকআপ JSON ফাইল ডাউনলোড হয়েছে।", "success");
+        } catch (err) {
+          showToast("ব্যাকআপ তৈরি করতে সমস্যা হয়েছে।", "error");
+        }
+      }
+
+      function importBackupJson(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            const data = JSON.parse(String(reader.result || "{}"));
+            if (
+              !data ||
+              !Array.isArray(data.expenses) ||
+              !Array.isArray(data.dpsAccounts) ||
+              !Array.isArray(data.dpsTransactions)
+            ) {
+              showToast("সঠিক ব্যাকআপ ফাইল নয়।", "error");
+              return;
+            }
+            state.expenses = data.expenses;
+            state.dpsAccounts = data.dpsAccounts;
+            state.dpsTransactions = data.dpsTransactions;
+            saveToStorage();
+            renderAll();
+            showToast("ব্যাকআপ সফলভাবে রিস্টোর হয়েছে।", "success");
+          } catch (err) {
+            showToast("JSON ফাইল পড়তে সমস্যা হয়েছে।", "error");
+          } finally {
+            if ($("importBackupFile")) $("importBackupFile").value = "";
+          }
+        };
+        reader.onerror = function () {
+          showToast("ফাইল লোড করা যায়নি।", "error");
+          if ($("importBackupFile")) $("importBackupFile").value = "";
+        };
+        reader.readAsText(file);
+      }
+
+      // =======================================================================
+      // EVENT LISTENERS INITIALIZATION
+      // =======================================================================
+      function bindEvents() {
+        $("themeToggleBtn")?.addEventListener("click", () => {
+          const cur = document.documentElement.getAttribute("data-theme");
+          applyTheme(cur === "aurora" ? "daylight" : "aurora");
+        });
+
+        $("exportBackupBtn")?.addEventListener("click", exportBackupJson);
+        $("importBackupFile")?.addEventListener("change", (e) => {
+          const file = e.target && e.target.files ? e.target.files[0] : null;
+          importBackupJson(file);
+        });
+
+        $("printReportBtn")?.addEventListener("click", () => {
+          if ($("printMetaDate")) {
+            $("printMetaDate").textContent = `প্রিন্টের তারিখ: ${formatBnDate(todayISO())}`;
+          }
+          window.print();
+        });
+
+        document.querySelectorAll(".nav-tab").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            switchTab(btn.getAttribute("data-tab"));
+          });
+        });
+
+        $("jumpToDpsTabBtn")?.addEventListener("click", () => switchTab("dps"));
+        $("jumpToCalcTabBtn")?.addEventListener("click", () => switchTab("calculator"));
+
+        $("typeExpenseBtn")?.addEventListener("click", () => setExpenseTypeUI("EXPENSE"));
+        $("typeIncomeBtn")?.addEventListener("click", () => setExpenseTypeUI("INCOME"));
+        $("expResetFormBtn")?.addEventListener("click", resetExpenseForm);
+        $("expenseForm")?.addEventListener("submit", handleExpenseSubmit);
+
+        $("expSearchInput")?.addEventListener("input", (e) => {
+          state.filters.expSearch = e.target.value;
+          renderExpenseTable();
+        });
+        $("expMonthFilter")?.addEventListener("change", (e) => {
+          state.filters.expMonth = e.target.value;
+          renderExpenseTable();
+        });
+        $("expTypeFilter")?.addEventListener("change", (e) => {
+          state.filters.expType = e.target.value;
+          renderExpenseTable();
+        });
+        $("expCategoryFilter")?.addEventListener("change", (e) => {
+          state.filters.expCategory = e.target.value;
+          renderExpenseTable();
+        });
+
+        $("openNewDpsModalBtn")?.addEventListener("click", () => openDpsAccountModal(null));
+        $("closeDpsAccountModalBtn")?.addEventListener("click", () => closeModalById("dpsAccountModal"));
+        $("cancelDpsAccountModalBtn")?.addEventListener("click", () => closeModalById("dpsAccountModal"));
+        $("dpsAccountForm")?.addEventListener("submit", handleDpsAccountSubmit);
+
+        $("openNewDpsTxModalBtn")?.addEventListener("click", () => openDpsTxModal(null, null, "DPS_DEPOSIT"));
+        $("closeDpsTxModalBtn")?.addEventListener("click", () => closeModalById("dpsTxModal"));
+        $("cancelDpsTxModalBtn")?.addEventListener("click", () => closeModalById("dpsTxModal"));
+        $("dpsTxForm")?.addEventListener("submit", handleDpsTxSubmit);
+
+        $("clearDpsAccountFilterBtn")?.addEventListener("click", () => {
+          state.filters.dpsAccountId = "ALL";
+          if ($("dpsFilterAccountSelect")) $("dpsFilterAccountSelect").value = "ALL";
+          renderDpsAccounts();
+          renderDpsTxTable();
+        });
+        $("dpsFilterAccountSelect")?.addEventListener("change", (e) => {
+          state.filters.dpsAccountId = e.target.value;
+          renderDpsAccounts();
+          renderDpsTxTable();
+        });
+        $("dpsFilterTypeSelect")?.addEventListener("change", (e) => {
+          state.filters.dpsType = e.target.value;
+          renderDpsTxTable();
+        });
+
+        ["calcInstallmentInput", "calcTenureInput", "calcRateInput"].forEach((id) => {
+          $(id)?.addEventListener("input", renderDpsCalculator);
+        });
+
+        $("ledgerSearchInput")?.addEventListener("input", (e) => {
+          state.filters.ledgerSearch = e.target.value;
+          renderUnifiedLedger();
+        });
+        $("ledgerSourceFilter")?.addEventListener("change", (e) => {
+          state.filters.ledgerSource = e.target.value;
+          renderUnifiedLedger();
+        });
+        $("ledgerDpsAccountFilter")?.addEventListener("change", (e) => {
+          state.filters.ledgerDpsAccount = e.target.value;
+          renderUnifiedLedger();
+        });
+
+        $("confirmDialogCancel")?.addEventListener("click", () => {
+          confirmCallback = null;
+          closeModalById("confirmDialogModal");
+        });
+        $("confirmDialogOk")?.addEventListener("click", () => {
+          if (typeof confirmCallback === "function") {
+            confirmCallback();
+          }
+          confirmCallback = null;
+          closeModalById("confirmDialogModal");
+        });
+
+        // Backdrop click & Escape key close for modals
+        ["dpsAccountModal", "dpsTxModal", "confirmDialogModal"].forEach((id) => {
+          $(id)?.addEventListener("click", (e) => {
+            if (e.target === $(id)) {
+              if (id === "confirmDialogModal") confirmCallback = null;
+              closeModalById(id);
+            }
+          });
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            if ($("confirmDialogModal")?.classList.contains("open")) {
+              confirmCallback = null;
+              closeModalById("confirmDialogModal");
+            } else if ($("dpsTxModal")?.classList.contains("open")) {
+              closeModalById("dpsTxModal");
+            } else if ($("dpsAccountModal")?.classList.contains("open")) {
+              closeModalById("dpsAccountModal");
+            }
+          }
+        });
+      }
+
+      // =======================================================================
+      // BOOTSTRAP APP
+      // =======================================================================
+      initTheme();
+      loadFromStorage();
+      resetExpenseForm();
+      bindEvents();
+      renderAll();
+      switchTab("overview");
+    })();
+  </script>
+</body>
+</html>
