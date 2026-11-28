@@ -1,0 +1,710 @@
+<!-- ... existing code ... -->
+    .header-user-sub:empty {
+      display: none;
+    }
+
+    /* Stylish Glassmorphism Top Header Upgrade */
+    .top-header {
+      background: linear-gradient(
+        135deg,
+        rgba(56, 189, 248, 0.14),
+        var(--glass-surface) 45%,
+        rgba(168, 85, 247, 0.14)
+      );
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border-bottom: 1px solid var(--glass-border-strong);
+      box-shadow: var(--glass-shine), 0 16px 38px -12px rgba(0, 0, 0, 0.45);
+    }
+
+    .top-header-inner {
+      padding: 0.78rem 1rem;
+      gap: 0.65rem;
+    }
+
+    .header-profile-trigger {
+      position: relative;
+      z-index: 2;
+      padding: 0.35rem 0.8rem 0.35rem 0.35rem;
+      background: linear-gradient(125deg, rgba(56, 189, 248, 0.24), rgba(168, 85, 247, 0.22));
+      border: 1px solid var(--glass-border-strong);
+      box-shadow: var(--glass-shine), 0 10px 24px -8px rgba(56, 189, 248, 0.38);
+    }
+
+    .header-profile-trigger:hover {
+      background: linear-gradient(125deg, rgba(56, 189, 248, 0.34), rgba(168, 85, 247, 0.3));
+      box-shadow: var(--glass-shine), 0 14px 28px -8px rgba(168, 85, 247, 0.45);
+    }
+
+    .header-brand-center {
+      flex-direction: column;
+      gap: 0.12rem;
+      text-align: center;
+    }
+
+    .header-brand-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      background: linear-gradient(90deg, var(--accent-sky), var(--accent-violet), var(--accent-emerald));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .header-brand-sub {
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .header-right-controls {
+      position: relative;
+      z-index: 2;
+      gap: 0.38rem;
+    }
+
+    /* Profile Hub Tabs & Section Cards */
+    .hub-tab-bar {
+      display: flex;
+      gap: 0.38rem;
+      flex-wrap: wrap;
+      padding: 0.4rem;
+      border-radius: 18px;
+      background: var(--glass-subtle);
+      border: 1px solid var(--glass-border);
+      margin-bottom: 1rem;
+    }
+
+    .hub-tab-btn {
+      flex: 1 1 auto;
+      min-width: 84px;
+      padding: 0.45rem 0.65rem;
+      border-radius: 13px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      transition: all 0.18s ease;
+    }
+
+    .hub-tab-btn:hover {
+      background: var(--glass-hover);
+      color: var(--text-primary);
+    }
+
+    .hub-tab-btn.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.92), rgba(168, 85, 247, 0.92));
+      border-color: rgba(255, 255, 255, 0.3);
+      box-shadow: var(--glass-shine);
+    }
+
+    .hub-panel {
+      display: none;
+    }
+
+    .hub-panel.active {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .overlay-backdrop {
+      z-index: 85;
+    }
+
+    .toast-area {
+      z-index: 105;
+    }
+
+    .header-brand-center {
+      display: none;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      min-width: 0;
+    }
+<!-- ... existing code ... -->
+      <!-- Software Title -->
+      <div class="header-brand-center">
+        <div class="header-brand-row">
+          <i class="ph-duotone ph-wallet c-sky" style="font-size: 1.35rem; color: var(--accent-sky);"></i>
+          <span id="brandNameHeader">মাই এক্সপেন্স</span>
+        </div>
+        <span id="headerGlassTag" class="header-brand-sub num">GLASS LEDGER • DPS</span>
+      </div>
+
+      <!-- Right Language, Theme & Quick Entry Controls -->
+<!-- ... existing code ... -->
+            <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;" class="no-print">
+              <button type="button" id="settingsEditProfileBtn" class="btn btn-primary btn-sm">
+                <i class="ph-bold ph-pencil-simple"></i> <span id="editProfileBtnLabel">এডিট প্রোফাইল</span>
+              </button>
+              <button type="button" id="openProfileSuiteModalBtn" class="btn btn-sm">
+                <i class="ph-bold ph-device-mobile"></i> <span id="verifyPhoneBtnLabel">প্রোফাইল ও ভেরিফিকেশন</span>
+              </button>
+              <button type="button" id="openSecurityHubBtn" class="btn btn-sm">
+                <i class="ph-bold ph-shield-check c-sky"></i> <span id="securityHubBtnLabel">সিকিউরিটি</span>
+              </button>
+            </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+<!-- ... existing code ... -->
+  <!-- =======================================================================
+       MODAL 1: FULL PROFILE & ACCOUNT HUB (Profile, Verification, General, Privacy, Security)
+  ======================================================================== -->
+  <div id="profileModal" class="overlay-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="glass-modal" style="width: 100%; max-width: 600px; padding: 1.35rem; max-height: 92vh; overflow-y: auto;">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.85rem;">
+        <div>
+          <h3 id="profileModalTitle" style="margin: 0; font-size: 1.12rem; font-weight: 800;">প্রোফাইল ও একাউন্ট হাব</h3>
+          <p id="profileModalSubtitle" class="c-mut" style="margin: 0.1rem 0 0; font-size: 0.75rem;">প্রোফাইল, ভেরিফিকেশন, জেনারেল, প্রাইভেসি ও সিকিউরিটি</p>
+        </div>
+        <button type="button" id="closeProfileModalBtn" class="btn btn-icon" aria-label="Close"><i class="ph-bold ph-x"></i></button>
+      </div>
+
+      <!-- Profile Hub Section Switcher Tabs -->
+      <div class="hub-tab-bar" role="tablist" aria-label="প্রোফাইল সেকশন">
+        <button type="button" role="tab" data-hub-tab="profile" class="hub-tab-btn active">
+          <i class="ph-bold ph-user"></i><span id="hubTabProfileLbl">প্রোফাইল</span>
+        </button>
+        <button type="button" role="tab" data-hub-tab="verify" class="hub-tab-btn">
+          <i class="ph-bold ph-seal-check"></i><span id="hubTabVerifyLbl">ভেরিফিকেশন</span>
+        </button>
+        <button type="button" role="tab" data-hub-tab="general" class="hub-tab-btn">
+          <i class="ph-bold ph-sliders-horizontal"></i><span id="hubTabGeneralLbl">জেনারেল</span>
+        </button>
+        <button type="button" role="tab" data-hub-tab="privacy" class="hub-tab-btn">
+          <i class="ph-bold ph-eye-slash"></i><span id="hubTabPrivacyLbl">প্রাইভেসি</span>
+        </button>
+        <button type="button" role="tab" data-hub-tab="security" class="hub-tab-btn">
+          <i class="ph-bold ph-lock-key"></i><span id="hubTabSecurityLbl">সিকিউরিটি</span>
+        </button>
+      </div>
+
+      <!-- HUB PANEL 1: PROFILE OVERVIEW & EDIT -->
+      <div id="hub-panel-profile" class="hub-panel active">
+        <div class="glass-panel" style="padding: 0.9rem; background: var(--glass-subtle);">
+          <div style="display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap;">
+            <div id="modalAvPreview" class="header-avatar-ring" style="width: 64px; height: 64px; font-size: 1.85rem;">
+              <span id="modalAvInner">🧑‍💼</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0.42rem; flex: 1; min-width: 180px;">
+              <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                <label for="profilePicFileInput" class="btn btn-sm btn-primary" style="cursor: pointer;">
+                  <i class="ph-bold ph-camera"></i> <span id="uploadPicBtnLbl">ছবি আপলোড</span>
+                </label>
+                <input id="profilePicFileInput" type="file" accept="image/*" style="display: none;" />
+                <button type="button" id="resetProfilePicBtn" class="btn btn-sm" id="resetPicBtnLbl">রিসেট</button>
+              </div>
+              <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+                <button type="button" class="btn btn-sm preset-avatar-btn" data-av="🧑‍💼">🧑‍💼</button>
+                <button type="button" class="btn btn-sm preset-avatar-btn" data-av="🧕">🧕</button>
+                <button type="button" class="btn btn-sm preset-avatar-btn" data-av="👨‍💻">👨‍💻</button>
+                <button type="button" class="btn btn-sm preset-avatar-btn" data-av="👩‍💼">👩‍💼</button>
+                <button type="button" class="btn btn-sm preset-avatar-btn" data-av="🌟">🌟</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <form id="editProfileForm" style="display: flex; flex-direction: column; gap: 0.72rem;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.7rem;">
+            <div>
+              <label for="profNameInput" class="field-label" id="profNameLbl">প্রোফাইল নাম *</label>
+              <input id="profNameInput" type="text" class="field-input" required />
+            </div>
+            <div>
+              <label for="profTitleInput" class="field-label" id="profRoleLbl">পদবি / পরিচয়</label>
+              <input id="profTitleInput" type="text" class="field-input" placeholder="যেমন: সঞ্চয় ও হিসাব সদস্য" />
+            </div>
+          </div>
+          <div>
+            <label for="profBioInput" class="field-label" id="profBioLbl">বায়ো / নোট</label>
+            <input id="profBioInput" type="text" class="field-input" placeholder="সংক্ষিপ্ত নোট..." />
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 0.45rem;">
+            <button type="submit" class="btn btn-primary btn-sm">
+              <i class="ph-bold ph-check"></i> <span id="saveProfileBtnLbl">প্রোফাইল সেভ করুন</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- HUB PANEL 2: MOBILE & EMAIL OTP VERIFICATION -->
+      <div id="hub-panel-verify" class="hub-panel">
+        <div class="glass-panel" style="padding: 0.95rem; background: var(--glass-subtle);">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.55rem;">
+            <span id="modalVerifyTitle" style="font-size: 0.9rem; font-weight: 700;"><i class="ph-bold ph-device-mobile c-emerald"></i> মোবাইল নাম্বার ভেরিফিকেশন</span>
+            <span id="modalVerifyBadge" class="pill pill-emerald" style="display: none;">ভেরিফায়েড</span>
+          </div>
+
+          <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+            <input id="verifyPhoneInput" type="tel" class="field-input num" style="flex: 1; min-width: 165px;" placeholder="017XXXXXXXX" />
+            <button type="button" id="sendOtpCodeBtn" class="btn btn-sm btn-primary">OTP পাঠান</button>
+          </div>
+
+          <div id="otpEnterSection" style="display: none; margin-top: 0.65rem; gap: 0.45rem; align-items: center; flex-wrap: wrap;">
+            <input id="otpCodeInput" type="text" maxlength="6" class="field-input num" style="width: 125px;" placeholder="৬-ডিজিট OTP" />
+            <button type="button" id="confirmOtpCodeBtn" class="btn btn-sm btn-emerald">ভেরিফাই করুন</button>
+            <span id="otpHintCode" class="num c-sky" style="font-size: 0.78rem; font-weight: 700;"></span>
+          </div>
+
+          <div id="verifiedNumberBanner" class="num c-emerald" style="display: none; margin-top: 0.65rem; font-size: 0.84rem; font-weight: 700; overflow-wrap: anywhere;"></div>
+        </div>
+
+        <!-- Email Verification Sub-Card -->
+        <div class="glass-panel" style="padding: 0.95rem; background: var(--glass-subtle);">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.55rem;">
+            <span id="emailVerifyTitle" style="font-size: 0.9rem; font-weight: 700;"><i class="ph-bold ph-envelope-simple c-sky"></i> ইমেইল ভেরিফিকেশন</span>
+            <span id="emailVerifyBadge" class="pill pill-emerald" style="display: none;">ভেরিফায়েড</span>
+          </div>
+          <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+            <input id="verifyEmailInput" type="email" class="field-input" style="flex: 1; min-width: 175px;" placeholder="name@example.com" />
+            <button type="button" id="sendEmailOtpBtn" class="btn btn-sm btn-primary">কোড পাঠান</button>
+          </div>
+          <div id="emailOtpSection" style="display: none; margin-top: 0.6rem; gap: 0.45rem; align-items: center; flex-wrap: wrap;">
+            <input id="emailOtpInput" type="text" maxlength="6" class="field-input num" style="width: 125px;" placeholder="৬-ডিজিট কোড" />
+            <button type="button" id="confirmEmailOtpBtn" class="btn btn-sm btn-emerald">ইমেইল ভেরিফাই</button>
+            <span id="emailOtpHint" class="num c-violet" style="font-size: 0.78rem; font-weight: 700;"></span>
+          </div>
+          <div id="verifiedEmailBanner" class="c-emerald" style="display: none; margin-top: 0.55rem; font-size: 0.82rem; font-weight: 700; overflow-wrap: anywhere;"></div>
+        </div>
+      </div>
+
+      <!-- HUB PANEL 3: GENERAL SETTINGS -->
+      <div id="hub-panel-general" class="hub-panel">
+        <div class="glass-panel" style="padding: 0.95rem; background: var(--glass-subtle); display: flex; flex-direction: column; gap: 0.75rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            <div>
+              <div style="font-size: 0.88rem; font-weight: 700;" id="genLangLbl">ভাষা (Language)</div>
+              <div class="c-mut" style="font-size: 0.75rem;" id="genLangSub">বাংলা অথবা English নির্বাচন করুন</div>
+            </div>
+            <button type="button" id="hubLangBtn" class="btn btn-sm btn-primary">বাংলা / EN</button>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            <div>
+              <div style="font-size: 0.88rem; font-weight: 700;" id="genThemeLbl">গ্লাস থিম</div>
+              <div class="c-mut" style="font-size: 0.75rem;" id="genThemeSub">অরোরা ডার্ক গ্লাস বা ডে-লাইট গ্লাস</div>
+            </div>
+            <button type="button" id="hubThemeBtn" class="btn btn-sm">থিম বদলান</button>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            <label for="currencySelect" style="font-size: 0.88rem; font-weight: 700;" id="genCurrencyLbl">মুদ্রা প্রতীক</label>
+            <select id="currencySelect" class="field-select num" style="width: auto; min-width: 145px;">
+              <option value="BDT">৳ (BDT)</option>
+              <option value="USD">$ (USD)</option>
+              <option value="NUM">সংখ্যা (Plain)</option>
+            </select>
+          </div>
+
+          <div style="display: flex; gap: 0.45rem; flex-wrap: wrap; padding-top: 0.25rem;">
+            <button type="button" id="hubJumpSettingsTabBtn" class="btn btn-sm">
+              <i class="ph-bold ph-gear-six"></i> <span id="fullSettingsTabLbl">পূর্ণ সেটিং ট্যাব</span>
+            </button>
+            <button type="button" id="hubPrintBtn" class="btn btn-sm">
+              <i class="ph-bold ph-printer"></i> <span id="hubPrintLbl">প্রিন্ট</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- HUB PANEL 4: PRIVACY -->
+      <div id="hub-panel-privacy" class="hub-panel">
+        <div class="glass-panel" style="padding: 0.95rem; background: var(--glass-subtle); display: flex; flex-direction: column; gap: 0.75rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            <div>
+              <div style="font-size: 0.88rem; font-weight: 700;" id="hubMaskLbl">টাকার অঙ্ক হাইড / মাস্কিং</div>
+              <div class="c-mut" style="font-size: 0.75rem;" id="hubMaskSub">ব্যালেন্স ও টাকার অঙ্ক গোপন রাখুন</div>
+            </div>
+            <button type="button" id="hubMaskToggleBtn" class="btn btn-sm">বন্ধ</button>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            <div>
+              <div style="font-size: 0.88rem; font-weight: 700;" id="hubPrivModeLbl">প্রাইভেট মোড</div>
+              <div class="c-mut" style="font-size: 0.75rem;" id="hubPrivModeSub">প্রোফাইল নাম গোপনীয়তা রক্ষা</div>
+            </div>
+            <button type="button" id="hubPrivModeBtn" class="btn btn-sm">সাধারণ</button>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            <div>
+              <div style="font-size: 0.88rem; font-weight: 700;" id="hubMaskContactLbl">ফোন ও ইমেইল মাস্কিং</div>
+              <div class="c-mut" style="font-size: 0.75rem;" id="hubMaskContactSub">ভেরিফাইড যোগাযোগ তথ্য আংশিক লুকান</div>
+            </div>
+            <button type="button" id="hubMaskContactBtn" class="btn btn-sm">বন্ধ</button>
+          </div>
+
+          <div class="pill pill-emerald" style="align-self: flex-start;">
+            <i class="ph-bold ph-hard-drives"></i> <span id="localOnlyPillTxt">১০০% লোকাল ব্রাউজার স্টোরেজ (কোনো GPS নেই)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- HUB PANEL 5: SECURITY & 2FA -->
+      <div id="hub-panel-security" class="hub-panel">
+        <div class="glass-panel" style="padding: 0.95rem; background: var(--glass-subtle); display: flex; flex-direction: column; gap: 0.75rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            <div>
+              <div style="font-size: 0.88rem; font-weight: 700;" id="hub2faLbl">২-ফ্যাক্টর অথেনটিকেশন (2FA)</div>
+              <div class="c-mut" style="font-size: 0.75rem;" id="hub2faSub">অতিরিক্ত নিরাপত্তা যাচাই সক্রিয় করুন</div>
+            </div>
+            <button type="button" id="hub2faToggleBtn" class="btn btn-sm">বন্ধ</button>
+          </div>
+
+          <div>
+            <label for="securityPinInput" class="field-label" id="secPinLbl">কুইক সিকিউরিটি পিন (৪-৮ অঙ্ক)</label>
+            <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+              <input id="securityPinInput" type="password" maxlength="8" class="field-input num" style="flex: 1; min-width: 150px;" placeholder="••••" />
+              <button type="button" id="saveSecurityPinBtn" class="btn btn-sm btn-primary">পিন সেভ</button>
+            </div>
+            <div id="securityPinStatus" class="c-mut num" style="font-size: 0.75rem; margin-top: 0.3rem;"></div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; padding-top: 0.35rem; border-top: 1px solid var(--glass-border);">
+            <button type="button" id="hubBackupExportBtn" class="btn btn-sm btn-emerald">
+              <i class="ph-bold ph-download-simple"></i> <span id="hubBackupLbl">ব্যাকআপ নিন</span>
+            </button>
+            <button type="button" id="hubOpenDeleteBtn" class="btn btn-sm btn-rose">
+              <i class="ph-bold ph-trash"></i> <span id="hubDeleteAccLbl">অ্যাকাউন্ট ডিলিট</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 2: DPS ACCOUNT & DPS TRANSACTION MODALS
+  ======================================================================== -->
+<!-- ... existing code ... -->
+          editProfile: "এডিট প্রোফাইল",
+          verifyPhone: "প্রোফাইল ও ভেরিফিকেশন",
+          securityHubBtn: "সিকিউরিটি",
+          hubTitle: "প্রোফাইল ও একাউন্ট হাব",
+          hubSubtitle: "প্রোফাইল, ভেরিফিকেশন, জেনারেল, প্রাইভেসি ও সিকিউরিটি",
+          hubTabProfile: "প্রোফাইল",
+          hubTabVerify: "ভেরিফিকেশন",
+          hubTabGeneral: "জেনারেল",
+          hubTabPrivacy: "প্রাইভেসি",
+          hubTabSecurity: "সিকিউরিটি",
+          privacyCardTitle: "প্রাইভেসি ও ২-ফ্যাক্টর সিকিউরিটি",
+<!-- ... existing code ... -->
+          editProfile: "Edit Profile",
+          verifyPhone: "Profile & Verification",
+          securityHubBtn: "Security",
+          hubTitle: "Profile & Account Hub",
+          hubSubtitle: "Profile, Verification, General, Privacy & Security",
+          hubTabProfile: "Profile",
+          hubTabVerify: "Verification",
+          hubTabGeneral: "General",
+          hubTabPrivacy: "Privacy",
+          hubTabSecurity: "Security",
+          privacyCardTitle: "Privacy & 2-Factor Security",
+<!-- ... existing code ... -->
+      const DEFAULT_PROFILE = {
+        name: "মাই এক্সপেন্স ইউজার",
+        title: "ব্যক্তিগত হিসাব ও ডিপিএস সদস্য",
+        bio: "",
+        avatar: "🧑‍💼",
+        phone: "",
+        phoneVerified: false,
+        email: "",
+        emailVerified: false,
+        currency: "BDT",
+        maskAmounts: false,
+        maskContacts: false,
+        privateMode: false,
+        twoFactorAuth: false,
+        securityPin: "",
+        monthlyBudget: 20000
+      };
+<!-- ... existing code ... -->
+        feedbacks: [],
+        pendingOtp: "",
+        pendingEmailOtp: "",
+        hubTab: "profile",
+        cardDetailed: false,
+<!-- ... existing code ... -->
+      function fmtBDT(num) {
+        const n = Number(num);
+        const safe = Number.isFinite(n) ? n : 0;
+        const formatted = safe.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const cur = state.profile.currency || "BDT";
+        if (cur === "USD") return "$" + formatted;
+        if (cur === "NUM") return toBn(formatted);
+        return "৳" + toBn(formatted);
+      }
+<!-- ... existing code ... -->
+      function applyLanguage(lang) {
+        state.lang = lang === "en" ? "en" : "bn";
+        document.documentElement.lang = state.lang;
+        document.title = tr("pageTitle");
+        try { localStorage.setItem(LANG_KEY, state.lang); } catch (_) {}
+
+        if ($("langSwitchText")) $("langSwitchText").textContent = tr("langToggleLabel");
+        if ($("brandNameHeader")) $("brandNameHeader").textContent = tr("appName");
+        if ($("quickEntryBtnLabel")) $("quickEntryBtnLabel").textContent = tr("quickEntry");
+
+        const mode = document.documentElement.getAttribute("data-theme") || "aurora";
+        if ($("themeSwitchText")) $("themeSwitchText").textContent = mode === "daylight" ? tr("themeDark") : tr("themeLight");
+
+        if ($("dockLblOverview")) $("dockLblOverview").textContent = tr("dockOverview");
+        if ($("dockLblExpense")) $("dockLblExpense").textContent = tr("dockExpense");
+        if ($("dockLblHome")) $("dockLblHome").textContent = tr("dockHome");
+        if ($("dockLblDps")) $("dockLblDps").textContent = tr("dockDps");
+        if ($("dockLblSettings")) $("dockLblSettings").textContent = tr("dockSettings");
+
+        if ($("editProfileBtnLabel")) $("editProfileBtnLabel").textContent = tr("editProfile");
+        if ($("verifyPhoneBtnLabel")) $("verifyPhoneBtnLabel").textContent = tr("verifyPhone");
+        if ($("securityHubBtnLabel")) $("securityHubBtnLabel").textContent = tr("securityHubBtn");
+        if ($("profileModalTitle")) $("profileModalTitle").textContent = tr("hubTitle");
+        if ($("profileModalSubtitle")) $("profileModalSubtitle").textContent = tr("hubSubtitle");
+        if ($("hubTabProfileLbl")) $("hubTabProfileLbl").textContent = tr("hubTabProfile");
+        if ($("hubTabVerifyLbl")) $("hubTabVerifyLbl").textContent = tr("hubTabVerify");
+        if ($("hubTabGeneralLbl")) $("hubTabGeneralLbl").textContent = tr("hubTabGeneral");
+        if ($("hubTabPrivacyLbl")) $("hubTabPrivacyLbl").textContent = tr("hubTabPrivacy");
+        if ($("hubTabSecurityLbl")) $("hubTabSecurityLbl").textContent = tr("hubTabSecurity");
+        if ($("privacyCardTitle")) $("privacyCardTitle").textContent = tr("privacyCardTitle");
+<!-- ... existing code ... -->
+      function applyPrivacyState() {
+        const masked = Boolean(state.profile.maskAmounts);
+        document.body.classList.toggle("privacy-on", masked);
+        if ($("privMaskStatusText")) $("privMaskStatusText").textContent = masked ? tr("onLbl") : tr("offLbl");
+        if ($("privModeStatusText")) $("privModeStatusText").textContent = state.profile.privateMode ? tr("privateLbl") : tr("normalLbl");
+        if ($("twoFaStatusText")) $("twoFaStatusText").textContent = state.profile.twoFactorAuth ? tr("onLbl") : tr("offLbl");
+        if ($("hubMaskToggleBtn")) $("hubMaskToggleBtn").textContent = masked ? tr("onLbl") : tr("offLbl");
+        if ($("hubPrivModeBtn")) $("hubPrivModeBtn").textContent = state.profile.privateMode ? tr("privateLbl") : tr("normalLbl");
+        if ($("hubMaskContactBtn")) $("hubMaskContactBtn").textContent = state.profile.maskContacts ? tr("onLbl") : tr("offLbl");
+        if ($("hub2faToggleBtn")) $("hub2faToggleBtn").textContent = state.profile.twoFactorAuth ? tr("onLbl") : tr("offLbl");
+      }
+
+      function maskContactValue(val) {
+        const s = String(val || "");
+        if (!state.profile.maskContacts || s.length < 4) return s;
+        return s.slice(0, 2) + "••••" + s.slice(-2);
+      }
+<!-- ... existing code ... -->
+        // Keep profile subtitle clean/empty when unverified; show verified number right below name upon verification
+        if ($("headerUserStatus")) {
+          if (isVerified) {
+            $("headerUserStatus").innerHTML = `<i class="ph-fill ph-seal-check c-emerald"></i><span>${escHtml(toBn(maskContactValue(p.phone)))}</span>`;
+          } else {
+            $("headerUserStatus").innerHTML = "";
+          }
+        }
+<!-- ... existing code ... -->
+        if ($("settingsVerifiedPhoneView")) {
+          if (isVerified) {
+            $("settingsVerifiedPhoneView").textContent = `${tr("verifiedPhonePrefix")}${toBn(maskContactValue(p.phone))}`;
+          } else {
+            $("settingsVerifiedPhoneView").textContent = "";
+          }
+        }
+<!-- ... existing code ... -->
+        if ($("verifiedNumberBanner")) {
+          if (isVerified) {
+            $("verifiedNumberBanner").style.display = "block";
+            $("verifiedNumberBanner").textContent = `✅ ${tr("verifiedPhonePrefix")}${toBn(maskContactValue(p.phone))}`;
+          } else {
+            $("verifiedNumberBanner").style.display = "none";
+            $("verifiedNumberBanner").textContent = "";
+          }
+        }
+
+        const isEmailVerified = Boolean(p.emailVerified && p.email);
+        if ($("emailVerifyBadge")) {
+          $("emailVerifyBadge").style.display = isEmailVerified ? "inline-flex" : "none";
+          $("emailVerifyBadge").textContent = tr("verifiedBadge");
+        }
+        if ($("verifiedEmailBanner")) {
+          if (isEmailVerified) {
+            $("verifiedEmailBanner").style.display = "block";
+            $("verifiedEmailBanner").textContent = `✅ ${maskContactValue(p.email)}`;
+          } else {
+            $("verifiedEmailBanner").style.display = "none";
+            $("verifiedEmailBanner").textContent = "";
+          }
+        }
+        if ($("currencySelect")) $("currencySelect").value = p.currency || "BDT";
+        if ($("securityPinStatus")) {
+          $("securityPinStatus").textContent = p.securityPin ? "✓ PIN configured" : "PIN not set";
+        }
+      }
+<!-- ... existing code ... -->
+      function openModal(id) {
+        const el = $(id);
+        if (!el) return;
+        el.classList.add("open");
+        el.scrollTop = 0;
+      }
+      function closeModal(id) { $(id)?.classList.remove("open"); }
+
+      function switchHubTab(tabName) {
+        const valid = ["profile", "verify", "general", "privacy", "security"];
+        const chosen = valid.includes(tabName) ? tabName : "profile";
+        state.hubTab = chosen;
+        document.querySelectorAll(".hub-tab-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-hub-tab") === chosen);
+        });
+        document.querySelectorAll(".hub-panel").forEach((panel) => {
+          panel.classList.toggle("active", panel.id === `hub-panel-${chosen}`);
+        });
+      }
+
+      function openConfirmModal(title, desc, cb) {
+        if ($("genConfirmTitle")) $("genConfirmTitle").textContent = title;
+        if ($("genConfirmDesc")) $("genConfirmDesc").textContent = desc;
+        onConfirmYes = cb;
+        openModal("genericConfirmModal");
+      }
+
+      function openProfileSuite(initialTab) {
+        const p = state.profile;
+        if ($("profNameInput")) $("profNameInput").value = p.name || "";
+        if ($("profTitleInput")) $("profTitleInput").value = p.title || "";
+        if ($("profBioInput")) $("profBioInput").value = p.bio || "";
+        if ($("verifyPhoneInput")) $("verifyPhoneInput").value = p.phone || "";
+        if ($("verifyEmailInput")) $("verifyEmailInput").value = p.email || "";
+        if ($("otpEnterSection")) $("otpEnterSection").style.display = "none";
+        if ($("otpCodeInput")) $("otpCodeInput").value = "";
+        if ($("emailOtpSection")) $("emailOtpSection").style.display = "none";
+        if ($("emailOtpInput")) $("emailOtpInput").value = "";
+        if ($("securityPinInput")) $("securityPinInput").value = "";
+        switchHubTab(initialTab || "profile");
+        renderProfileUI();
+        applyPrivacyState();
+        openModal("profileModal");
+      }
+
+      window.openProfileHub = openProfileSuite;
+<!-- ... existing code ... -->
+        // Profile Suite Modal Triggers
+        $("headerProfileBtn")?.addEventListener("click", () => openProfileSuite("profile"));
+        $("settingsEditProfileBtn")?.addEventListener("click", () => openProfileSuite("profile"));
+        $("openProfileSuiteModalBtn")?.addEventListener("click", () => openProfileSuite("verify"));
+        $("openSecurityHubBtn")?.addEventListener("click", () => openProfileSuite("security"));
+        $("openProfileFromHomeBtn")?.addEventListener("click", () => openProfileSuite("profile"));
+        $("closeProfileModalBtn")?.addEventListener("click", () => closeModal("profileModal"));
+
+        document.querySelectorAll(".hub-tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => switchHubTab(btn.getAttribute("data-hub-tab")));
+        });
+
+        // Email OTP Verification
+        $("sendEmailOtpBtn")?.addEventListener("click", () => {
+          const em = $("verifyEmailInput")?.value.trim() || "";
+          if (!em.includes("@") || !em.includes(".")) {
+            notify("সঠিক ইমেইল ঠিকানা লিখুন।", "error");
+            return;
+          }
+          if (em !== state.profile.email) state.profile.emailVerified = false;
+          state.profile.email = em;
+          state.pendingEmailOtp = String(Math.floor(100000 + Math.random() * 900000));
+          persistData();
+          if ($("emailOtpSection")) $("emailOtpSection").style.display = "flex";
+          if ($("emailOtpHint")) $("emailOtpHint").textContent = `OTP: ${toBn(state.pendingEmailOtp)}`;
+          renderProfileUI();
+          notify(tr("otpSentToast"), "info");
+        });
+
+        $("confirmEmailOtpBtn")?.addEventListener("click", () => {
+          const code = $("emailOtpInput")?.value.trim() || "";
+          if (!code || code !== state.pendingEmailOtp) {
+            notify(tr("otpInvalidToast"), "error");
+            return;
+          }
+          state.profile.emailVerified = true;
+          state.pendingEmailOtp = "";
+          if ($("emailOtpInput")) $("emailOtpInput").value = "";
+          if ($("emailOtpSection")) $("emailOtpSection").style.display = "none";
+          persistData();
+          renderProfileUI();
+          notify(tr("otpVerifiedToast"), "success");
+        });
+
+        // General Hub Controls
+        $("hubLangBtn")?.addEventListener("click", () => {
+          applyLanguage(state.lang === "bn" ? "en" : "bn");
+          renderEverything();
+        });
+        $("hubThemeBtn")?.addEventListener("click", () => {
+          const cur = document.documentElement.getAttribute("data-theme");
+          applyTheme(cur === "aurora" ? "daylight" : "aurora");
+          renderSystemInfoAndFeedback();
+        });
+        $("currencySelect")?.addEventListener("change", (e) => {
+          state.profile.currency = e.target.value || "BDT";
+          persistData();
+          renderEverything();
+        });
+        $("hubJumpSettingsTabBtn")?.addEventListener("click", () => {
+          closeModal("profileModal");
+          switchDock("settings");
+        });
+        $("hubPrintBtn")?.addEventListener("click", () => {
+          closeModal("profileModal");
+          if ($("printDateLine")) $("printDateLine").textContent = `${tr("printDatePrefix")}${fmtDateBn(todayStr())}`;
+          window.print();
+        });
+
+        // Privacy & Security Hub Controls
+        $("hubMaskToggleBtn")?.addEventListener("click", () => {
+          state.profile.maskAmounts = !state.profile.maskAmounts;
+          persistData();
+          applyPrivacyState();
+        });
+        $("hubPrivModeBtn")?.addEventListener("click", () => {
+          state.profile.privateMode = !state.profile.privateMode;
+          persistData();
+          renderProfileUI();
+          applyPrivacyState();
+        });
+        $("hubMaskContactBtn")?.addEventListener("click", () => {
+          state.profile.maskContacts = !state.profile.maskContacts;
+          persistData();
+          applyPrivacyState();
+          renderProfileUI();
+        });
+        $("hub2faToggleBtn")?.addEventListener("click", () => {
+          state.profile.twoFactorAuth = !state.profile.twoFactorAuth;
+          persistData();
+          applyPrivacyState();
+        });
+        $("saveSecurityPinBtn")?.addEventListener("click", () => {
+          const pin = $("securityPinInput")?.value.trim() || "";
+          if (pin.length < 4) {
+            notify("PIN must be at least 4 digits.", "error");
+            return;
+          }
+          state.profile.securityPin = pin;
+          if ($("securityPinInput")) $("securityPinInput").value = "";
+          persistData();
+          renderProfileUI();
+          notify("PIN saved.", "success");
+        });
+        $("hubBackupExportBtn")?.addEventListener("click", exportJsonBackup);
+        $("hubOpenDeleteBtn")?.addEventListener("click", () => {
+          closeModal("profileModal");
+          $("startDeleteAccountBtn")?.click();
+        });
+<!-- ... existing code ... -->
