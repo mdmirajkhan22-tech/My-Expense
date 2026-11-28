@@ -1,114 +1,79 @@
 {
-  "id": "/my-expense-apps/",
-  "name": "মাই এক্সপেন্স অ্যাপস",
-  "short_name": "মাই এক্সপেন্স",
-  "description": "ব্যক্তিগত আয়-ব্যয় এবং ডিপিএস (DPS) হিসাব-নিকাশ ব্যবস্থাপনার আধুনিক ওয়েব অ্যাপ্লিকেশন।",
-  "lang": "bn",
-  "dir": "ltr",
-  "start_url": "./https://mdmirajkhan22-tech.github.io/My-Expense/",
-  "scope": "./",
-  "display": "standalone",
-  "display_override": [
-    "window-controls-overlay",
-    "standalone",
-    "minimal-ui"
+  "v": 1,
+  "appUrl": "https://mdmirajkhan22-tech.github.io/My-Expense/",
+  "profile": {
+    "name": "মাহফুজ",
+    "email": "",
+    "bio": "",
+    "photo": "",
+    "verifiedPhone": ""
+  },
+  "settings": {
+    "lang": "bn",
+    "theme": "system",
+    "budget": 35000,
+    "currency": "৳",
+    "blur": 22
+  },
+  "cats": [
+    { "id": "food", "ic": "food", "c": "#ef8a2b", "type": "expense", "b": 1 },
+    { "id": "transport", "ic": "bus", "c": "#3f8ef0", "type": "expense", "b": 1 },
+    { "id": "bills", "ic": "bolt", "c": "#d4a017", "type": "expense", "b": 1 },
+    { "id": "shopping", "ic": "bag", "c": "#e5638a", "type": "expense", "b": 1 },
+    { "id": "health", "ic": "heart", "c": "#e5534b", "type": "expense", "b": 1 },
+    { "id": "edu", "ic": "book", "c": "#8b6fe0", "type": "expense", "b": 1 },
+    { "id": "fun", "ic": "play", "c": "#2fb7d6", "type": "expense", "b": 1 },
+    { "id": "rent", "ic": "home", "c": "#5aa469", "type": "expense", "b": 1 },
+    { "id": "dps", "ic": "coins", "c": "#14b8a6", "type": "expense", "b": 1 },
+    { "id": "other", "ic": "dots", "c": "#8a98a0", "type": "expense", "b": 1 },
+    { "id": "salary", "ic": "briefcase", "c": "#2fa36b", "type": "income", "b": 1 },
+    { "id": "business", "ic": "chart", "c": "#3f8ef0", "type": "income", "b": 1 },
+    { "id": "gift", "ic": "gift", "c": "#e5638a", "type": "income", "b": 1 },
+    { "id": "other_in", "ic": "coins", "c": "#8a98a0", "type": "income", "b": 1 }
   ],
-  "orientation": "portrait-primary",
-  "background_color": "#0b1120",
-  "theme_color": "#0ea5e9",
-  "categories": [
-    "finance",
-    "productivity",
-    "utilities"
-  ],
-  "prefer_related_applications": false,
-  "icons": [
+  "expenses": [
     {
-      "src": "icons/icon-48x48.png",
-      "sizes": "48x48",
-      "type": "image/png"
+      "id": "tx1",
+      "type": "income",
+      "amount": 30000,
+      "cat": "salary",
+      "note": "মাসিক বেতন",
+      "date": "2026-11-01",
+      "method": "bank",
+      "dpsId": ""
     },
     {
-      "src": "icons/icon-72x72.png",
-      "sizes": "72x72",
-      "type": "image/png"
-    },
-    {
-      "src": "icons/icon-96x96.png",
-      "sizes": "96x96",
-      "type": "image/png"
-    },
-    {
-      "src": "icons/icon-128x128.png",
-      "sizes": "128x128",
-      "type": "image/png"
-    },
-    {
-      "src": "icons/icon-144x144.png",
-      "sizes": "144x144",
-      "type": "image/png"
-    },
-    {
-      "src": "icons/icon-152x152.png",
-      "sizes": "152x152",
-      "type": "image/png"
-    },
-    {
-      "src": "icons/icon-192x192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-192x192-maskable.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "icons/icon-384x384.png",
-      "sizes": "384x384",
-      "type": "image/png"
-    },
-    {
-      "src": "icons/icon-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-512x512-maskable.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "id": "tx2",
+      "type": "expense",
+      "amount": 550,
+      "cat": "food",
+      "note": "বাজার",
+      "date": "2026-11-28",
+      "method": "cash",
+      "dpsId": ""
     }
   ],
-  "shortcuts": [
+  "dps": [
     {
-      "name": "নতুন আয় বা ব্যয় যোগ করুন",
-      "short_name": "আয়-ব্যয়",
-      "description": "দ্রুত দৈনন্দিন আয় বা খরচের হিসাব যুক্ত করুন",
-      "url": "./https://mdmirajkhan22-tech.github.io/My-Expense/",
-      "icons": [
-        {
-          "src": "icons/icon-192x192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "ডিপিএস (DPS) হিসাব ও কিস্তি",
-      "short_name": "ডিপিএস",
-      "description": "ডিপিএস অ্যাকাউন্ট, জমা ও কিস্তির হিসাব দেখুন",
-      "url": "./https://mdmirajkhan22-tech.github.io/My-Expense/",
-      "icons": [
-        {
-          "src": "icons/icon-192x192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
+      "id": "d1",
+      "name": "সঞ্চয় ডিপিএস",
+      "bank": "ব্যাংক",
+      "monthly": 2000,
+      "months": 60,
+      "rate": 8.5,
+      "start": "2026-01-05",
+      "paid": 10
     }
-  ]
+  ],
+  "meetings": [
+    {
+      "id": "m1",
+      "title": "মাসিক হিসাব পর্যালোচনা",
+      "when": "2026-11-30T20:00",
+      "note": "",
+      "done": false
+    }
+  ],
+  "hobbies": ["ভ্রমণ", "ফটোগ্রাফি"],
+  "feedback": []
 }
