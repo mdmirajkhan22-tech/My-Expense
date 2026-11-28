@@ -1,6 +1,6 @@
 {
-  "name": "খরচ খাতা",
-  "short_name": "খরচ খাতা",
+  "name": "My Expense",
+  "short_name": "My Expense",
   "start_url": "https://mdmirajkhan22-tech.github.io/My-Expense/",
   "display": "standalone",
   "background_color": "#e6f1f0",
