@@ -1,6 +1,6 @@
 "name": "My Expense",
 "short_name": "Expense",
-"start_url": "./",
+"start_url": "https://mdmirajkhan22-tech.github.io/My-Expense/",
 "display": "standalone",
 "background_color": "#ffffff",
 "theme_color": "#4B0082"
