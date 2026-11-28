@@ -88,7 +88,7 @@
       "name": "নতুন আয় বা ব্যয় যোগ করুন",
       "short_name": "আয়-ব্যয়",
       "description": "দ্রুত দৈনন্দিন আয় বা খরচের হিসাব যুক্ত করুন",
-      "url": "./index.html#ledger",
+      "url": "./https://mdmirajkhan22-tech.github.io/My-Expense/",
       "icons": [
         {
           "src": "icons/icon-192x192.png",
@@ -101,7 +101,7 @@
       "name": "ডিপিএস (DPS) হিসাব ও কিস্তি",
       "short_name": "ডিপিএস",
       "description": "ডিপিএস অ্যাকাউন্ট, জমা ও কিস্তির হিসাব দেখুন",
-      "url": "./index.html#dps",
+      "url": "./https://mdmirajkhan22-tech.github.io/My-Expense/",
       "icons": [
         {
           "src": "icons/icon-192x192.png",
