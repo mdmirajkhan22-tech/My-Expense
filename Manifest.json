@@ -1,25 +1,114 @@
 {
-  "name": "My Expense - আয়-ব্যয় হিসাব",
-  "short_name": "My Expense",
-  "description": "স্মার্ট পার্সোনাল ফাইন্যান্স ও আয়-ব্যয় হিসাব ট্র্যাকার",
-  "start_url": "https://mdmirajkhan22-tech.github.io/My-Expense/",
-  "scope": "https://mdmirajkhan22-tech.github.io/My-Expense/",
+  "id": "/my-expense-apps/",
+  "name": "মাই এক্সপেন্স অ্যাপস",
+  "short_name": "মাই এক্সপেন্স",
+  "description": "ব্যক্তিগত আয়-ব্যয় এবং ডিপিএস (DPS) হিসাব-নিকাশ ব্যবস্থাপনার আধুনিক ওয়েব অ্যাপ্লিকেশন।",
+  "lang": "bn",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#ffffff",
-  "theme_color": "#4338ca",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#0b1120",
+  "theme_color": "#0ea5e9",
+  "categories": [
+    "finance",
+    "productivity",
+    "utilities"
+  ],
+  "prefer_related_applications": false,
   "icons": [
     {
-      "src": "https://placehold.co/192x192/4338ca/ffffff?text=ME",
+      "src": "icons/icon-48x48.png",
+      "sizes": "48x48",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-72x72.png",
+      "sizes": "72x72",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-96x96.png",
+      "sizes": "96x96",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-128x128.png",
+      "sizes": "128x128",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-144x144.png",
+      "sizes": "144x144",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-152x152.png",
+      "sizes": "152x152",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://placehold.co/512x512/4338ca/ffffff?text=ME",
+      "src": "icons/icon-192x192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-384x384.png",
+      "sizes": "384x384",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512x512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "নতুন আয় বা ব্যয় যোগ করুন",
+      "short_name": "আয়-ব্যয়",
+      "description": "দ্রুত দৈনন্দিন আয় বা খরচের হিসাব যুক্ত করুন",
+      "url": "./index.html#ledger",
+      "icons": [
+        {
+          "src": "icons/icon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "ডিপিএস (DPS) হিসাব ও কিস্তি",
+      "short_name": "ডিপিএস",
+      "description": "ডিপিএস অ্যাকাউন্ট, জমা ও কিস্তির হিসাব দেখুন",
+      "url": "./index.html#dps",
+      "icons": [
+        {
+          "src": "icons/icon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }
