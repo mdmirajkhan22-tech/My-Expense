@@ -5,7 +5,7 @@
   "description": "ব্যক্তিগত আয়-ব্যয় এবং ডিপিএস (DPS) হিসাব-নিকাশ ব্যবস্থাপনার আধুনিক ওয়েব অ্যাপ্লিকেশন।",
   "lang": "bn",
   "dir": "ltr",
-  "start_url": "./index.html",
+  "start_url": "./https://mdmirajkhan22-tech.github.io/My-Expense/",
   "scope": "./",
   "display": "standalone",
   "display_override": [
